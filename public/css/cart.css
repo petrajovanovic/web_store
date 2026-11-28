@@ -1,0 +1,204 @@
+/* Prostor oko sadržaja korpe. */
+.cart_page {
+  padding: 48px 20px 72px;
+}
+
+/* Ograničavamo širinu i centriramo sadržaj stranice. */
+.cart_container {
+  max-width: var(--content-width);
+  margin: 0 auto;
+}
+
+/* Naslov koristi isti font kao ostali veći naslovi sajta. */
+.cart_container > h1 {
+  margin: 0 0 36px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 36px;
+  font-weight: 400;
+}
+
+/* Levo su proizvodi, desno pregled ukupne cene.
+   Desna kolona ima 280px, a leva koristi preostali prostor. */
+.cart_layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  align-items: start;
+  gap: 48px;
+}
+
+/* Na širokom ekranu prikazujemo tri kartice u jednom redu.
+   minmax(0, 1fr) omogućava kolonama da se pravilno sužavaju. */
+.cart_grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 24px;
+}
+
+/* Dugačak sadržaj kartice ne širi celu kolonu. */
+.cart_card {
+  min-width: 0;
+}
+
+/* Sve slike dobijaju prostor istih proporcija.
+   Razmak ispod slike odvaja fotografiju od naziva proizvoda. */
+.cart_image {
+  display: block;
+  aspect-ratio: 4 / 5;
+  margin-bottom: 20px;
+}
+
+/* Fotografija se uklapa u raspoloživi prostor bez odsecanja. */
+.cart_image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Veličina i razmak naslova kartice. */
+.cart_name {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* Link za naziv prati boju teksta kartice. */
+.cart_name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Veličina, boja i cena imaju ujednačen razmak. */
+.cart_variant,
+.cart_price {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+
+/* Ove grupe prikazuju svoje elemente vodoravno.
+   space-between raspoređuje prvi i poslednji element uz suprotne ivice. */
+.cart_actions,
+.cart_quantity,
+.cart_total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Brisanje je levo, a kontrola količine desno. */
+.cart_actions {
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* Razmak između minusa, broja i plusa. */
+.cart_quantity {
+  gap: 12px;
+}
+
+/* Dugmad u kartici prate font i boju ostatka sadržaja. */
+.cart_actions button {
+  padding: 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+/* Podvlačenjem naglašavamo opciju za brisanje. */
+.cart_remove {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Pregled korpe izdvajamo pozadinom i tankim okvirom. */
+.cart_summary {
+  padding: 24px;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+}
+
+.cart_summary h2 {
+  margin: 0 0 24px;
+  font-size: 20px;
+}
+
+/* Ako na uskom ekranu nema prostora, cena može da pređe u novi red. */
+.cart_total {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Napomena o PDV-u je sitnija i poravnata sa cenom. */
+.cart_tax {
+  margin: 6px 0 24px;
+  font-size: 12px;
+  text-align: right;
+}
+
+/* Dugme za poručivanje zauzima širinu pregleda korpe. */
+.cart_summary .btn {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  text-decoration: none;
+}
+
+/* Onemogućena dugmad prikazujemo bleđe. */
+.cart_page button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Na manjim ekranima prikazujemo dve kartice po redu. */
+@media (max-width: 1000px) {
+  .cart_grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Na telefonu ukupna cena prelazi ispod proizvoda. */
+@media (max-width: 760px) {
+  .cart_layout {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
+
+/* Na najužim ekranima svaka kartica zauzima ceo red. */
+@media (max-width: 420px) {
+  .cart_grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Aktivna dugmad pokazuju da mogu da se kliknu. */
+.cart_actions button:not(:disabled) {
+  cursor: pointer;
+}
+
+/* Jasno označavamo dugme do kog korisnik dođe tastaturom. */
+.cart_actions button:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 3px;
+}
+
+.cart_error {
+  color: #a23b2a;
+  line-height: 1.6;
+}
+/* Proizvod koji je admin uklonio iz prodavnice dok je bio u korpi. */
+.cart_card.is-unavailable .cart_image,
+.cart_card.is-unavailable .cart_name,
+.cart_card.is-unavailable .cart_price {
+  opacity: 0.5;
+}
+
+.cart_unavailable {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #a23b2a;
+  background-color: rgba(162, 59, 42, 0.06);
+  border-left: 3px solid #a23b2a;
+}

@@ -1,0 +1,45 @@
+/* Stilovi važe samo za poručivanje, bez promene ostalih formi na sajtu. */
+.checkout { padding: 40px 20px 70px; background: var(--color-background); }
+.checkout_container { max-width: 1240px; margin: auto; }
+.checkout h1, .checkout h2, .checkout legend { font-family: "Playfair Display", Georgia, serif; font-weight: 400; }
+.checkout h1 { font-size: clamp(30px, 4vw, 40px); margin: 0 0 24px; }
+.checkout h2 { font-size: 24px; margin: 0 0 22px; }
+.checkout_back { display: inline-block; color: inherit; margin-bottom: 24px; }
+.checkout_layout { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+.checkout_panel { min-width: 0; margin: 0 0 24px; padding: 26px; border: 1px solid var(--color-border); background: #fff; }
+.checkout legend { font-size: 24px; padding: 0 10px; }
+.checkout_hint { font-size: 12px; line-height: 1.7; color: #6d5a4c; margin: 0 0 22px; }
+.checkout_fields { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 18px; }
+.checkout_field { min-width: 0; display: flex; flex-direction: column; gap: 9px; }
+.checkout_field_wide { grid-column: 1 / -1; }
+.checkout_field label { font-size: 13px; font-weight: bold; line-height: 1.5; }
+.checkout_field input { width: 100%; min-width: 0; padding: 12px; border: 1px solid var(--color-border); border-radius: 0; font: inherit; font-size: 14px; background: #fff; color: inherit; }
+.checkout_field input:focus-visible { outline: 2px solid #7a5137; outline-offset: 2px; }
+.checkout_payment { display: flex; gap: 10px; align-items: center; font-size: 14px; margin: 10px 0 20px; }
+.checkout_payment input { accent-color: #4a3728; }
+.checkout_items { list-style: none; margin: 0; padding: 0; }
+.checkout_item { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--color-border); }
+.checkout_item img { width: 68px; height: 90px; object-fit: contain; }
+.checkout_item h3 { font-size: 14px; font-weight: 500; margin: 0 0 10px; overflow-wrap: anywhere; }
+.checkout_item p { font-size: 12px; line-height: 1.7; margin: 5px 0; }
+.checkout_item > strong { grid-column: 2; font-size: 14px; }
+.checkout_total { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; margin: 24px 0 8px; line-height: 1.5; }
+.checkout_errors { padding: 18px 22px; margin-bottom: 24px; border: 1px solid #a23b2a; background: #fff5f2; color: #872a1b; line-height: 1.7; }
+.checkout_errors ul { margin: 0 0 10px; padding-left: 20px; }
+.checkout_errors a { color: inherit; }
+.checkout_unavailable { color: #a23b2a; }
+.checkout .btn { display: inline-flex; justify-content: center; text-align: center; text-decoration: none; width: 100%; cursor: pointer; }
+.checkout .btn:disabled { opacity: .5; cursor: not-allowed; }
+/* Istorija koristi iste kartice i boje kao pregled porudžbine. */
+.order_history { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.order_history_card { margin: 0; }
+.order_history_head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 24px; }
+.order_history_head h2 { margin: 0; }
+.order_history_status { padding: 7px 12px; background: var(--color-background); font-size: 12px; border: 1px solid var(--color-border); }
+.order_history_details { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 16px; margin: 0 0 26px; }
+.order_history_details dt { font-size: 12px; font-weight: bold; margin-bottom: 8px; }
+.order_history_details dd { margin: 0; font-size: 14px; line-height: 1.6; }
+.order_history_details small { display: block; font-size: 11px; }
+@media (max-width: 850px) { .order_history { grid-template-columns: 1fr; } }
+@media (max-width: 850px) { .checkout_layout { grid-template-columns: 1fr; gap: 0; } }
+@media (max-width: 480px) { .checkout_fields { grid-template-columns: 1fr; } .checkout_panel { padding: 18px; } .checkout { padding: 28px 14px 50px; } }

@@ -1,0 +1,497 @@
+/* STRANICA JEDNOG PROIZVODA (modul=proizvod) */
+ 
+.product {
+  --product-bg: #fdf4ef;
+  --product-line: #e6dcd5;
+  --product-soft: rgba(61, 43, 31, 0.65);
+  --product-accent: #7a5137;          /* braon za cenu i linkove */
+  --product-dark: #4a3728;            /* ista braon kao footer - dugme "Dodaj u korpu" */
+  --product-dark-hover: #3d2b1f;
+  --product-alert: #a23b2a;
+ 
+  padding: clamp(24px, 4vw, 48px) 0 clamp(56px, 7vw, 96px);
+  background-color: var(--product-bg);
+}
+ 
+.product_container {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 48px);
+}
+ 
+/* slika levo, podaci desno */
+.product_layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: start;
+  margin-top: 8px;
+}
+ 
+ 
+/* SLIKA */
+.product_media {
+  position: sticky;                   /* slika ostaje vidljiva dok se skroluje opis */
+  top: calc(var(--header-height) + 24px);
+  background-color: #f1e4dc;
+}
+ 
+.product_media img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  display: block;
+}
+ 
+.product_media .product_card_badge {
+  left: 16px;
+  bottom: 16px;
+}
+ 
+ 
+/* NASLOV I CENA */
+.product_title {
+  margin: 0 0 12px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(30px, 3vw, 42px);
+  line-height: 1.15;
+}
+ 
+.product_price {
+  margin: 0 0 32px;
+  font-size: clamp(20px, 1.8vw, 24px);
+  font-weight: 500;
+  color: var(--product-accent);
+}
+ 
+ 
+/* BLOKOVI (boja, velicina) */
+.product_block {
+  margin: 0 0 28px;
+  padding: 0;
+  border: none;
+}
+ 
+.product_label {
+  float: left;                        /* da legend ne sedi na okviru fieldset-a */
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+ 
+.product_block > :not(.product_label) {
+  clear: both;
+}
+ 
+.product_label_value {
+  font-weight: 400;
+}
+ 
+/* kruzic boje - osnovni .swatch je u products.css */
+.product_swatch {
+  display: block;
+  width: 30px;
+  height: 30px;
+  box-shadow: 0 0 0 3px var(--product-bg), 0 0 0 4px var(--color-text);
+  margin-left: 4px;
+}
+ 
+ 
+/* VELICINE */
+.size_list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+ 
+.size_option {
+  position: relative;
+  cursor: pointer;
+}
+ 
+/* pravo radio dugme je sakriveno, prikazuje se kockica */
+.size_option input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+ 
+.size_option span {
+  min-width: 48px;
+  height: 46px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  background-color: #ffffff;
+  border: 1px solid #d9d2cd;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+ 
+.size_option:hover span {
+  border-color: var(--color-text);
+}
+ 
+.size_option input:checked + span {
+  color: #ffffff;
+  background-color: var(--color-text);
+  border-color: var(--color-text);
+}
+ 
+.size_option input:focus-visible + span {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+ 
+/* rasprodata velicina - precrtana dijagonalnom linijom */
+.size_option.is-sold-out {
+  cursor: not-allowed;
+}
+ 
+.size_option.is-sold-out span {
+  color: #b3a89f;
+  border-color: #e6dcd5;
+  background-image: linear-gradient(to top right, transparent calc(50% - 0.5px), #c9beb5 50%, transparent calc(50% + 0.5px));
+}
+ 
+.size_option.is-sold-out:hover span {
+  border-color: #e6dcd5;
+}
+ 
+.product_stock {
+  min-height: 20px;                   /* da se stranica ne pomera kad se pojavi poruka */
+  margin: 12px 0 6px;
+  font-size: 13px;
+  color: var(--product-soft);
+}
+ 
+.product_stock.is-low {
+  color: var(--product-alert);
+  font-weight: 500;
+}
+ 
+.product_link {
+  padding: 0;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--product-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+ 
+.product_link:hover {
+  color: var(--color-text);
+}
+ 
+ 
+/* KOLICINA + DODAJ U KORPU + SRCE */
+.product_actions {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  height: 54px;
+}
+ 
+.qty {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  background-color: #ffffff;
+  border: 1px solid #d9d2cd;
+}
+ 
+.qty_btn {
+  width: 40px;
+  height: 100%;
+  font-family: inherit;
+  font-size: 18px;
+  color: var(--color-text);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+ 
+.qty_btn:hover {
+  background-color: #fdf4ef;
+}
+ 
+.qty input {
+  width: 40px;
+  height: 100%;
+  padding: 0;
+  font-family: inherit;
+  font-size: 15px;
+  text-align: center;
+  color: var(--color-text);
+  background: none;
+  border: none;
+  -moz-appearance: textfield;  
+  appearance: textfield;            /* sakriva strelice u Firefox-u */
+}
+ 
+.qty input::-webkit-outer-spin-button,
+.qty input::-webkit-inner-spin-button {
+  -webkit-appearance: none;            /* sakriva strelice u Chrome-u */
+  margin: 0;
+}
+ 
+.qty input:focus {
+  outline: none;
+}
+ 
+.product_add {
+  flex: 1;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background-color: var(--product-dark);
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+ 
+.product_add:hover {
+  background-color: var(--product-dark-hover);
+}
+ 
+.product_add:focus-visible,
+.product_like:focus-visible,
+.qty_btn:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+ 
+.product_add:disabled {
+  background-color: #b3a89f;
+  cursor: not-allowed;
+}
+ 
+.product_like {
+  flex: 0 0 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  border: 1px solid #d9d2cd;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+ 
+.product_like:hover {
+  border-color: var(--color-text);
+}
+ 
+.product_like img {
+  width: 20px;
+  height: 20px;
+}
+ 
+.product_like[aria-pressed="true"] {
+  background-color: #f1e4dc;
+  border-color: var(--color-text);
+}
+ 
+.product_error {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--product-alert);
+  background-color: rgba(162, 59, 42, 0.06);
+  border-left: 3px solid var(--product-alert);
+}
+ 
+ 
+/* OPIS - harmonika (details/summary) */
+.product_details {
+  margin-top: 40px;
+  border-top: 1px solid var(--product-line);
+}
+ 
+.product_details details {
+  border-bottom: 1px solid var(--product-line);
+}
+ 
+.product_details summary {
+  position: relative;
+  padding: 20px 32px 20px 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  list-style: none;                   /* sakriva podrazumevani trougao */
+  cursor: pointer;
+}
+ 
+.product_details summary::-webkit-details-marker {
+  display: none;
+}
+ 
+/* strelica desno - okrece se kad je otvoreno */
+.product_details summary::after {
+  content: "";
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid var(--color-text);
+  border-bottom: 1.5px solid var(--color-text);
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform 0.2s;
+}
+ 
+.product_details details[open] summary::after {
+  transform: translateY(-30%) rotate(-135deg);
+}
+ 
+.product_details summary:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+ 
+.product_details_body {
+  padding: 0 0 22px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--product-soft);
+}
+ 
+.product_details_body p,
+.product_details_body ul {
+  margin: 0;
+}
+
+.product_details_body ul {
+  padding-left: 18px;
+}
+ 
+ 
+/* SLICNI PROIZVODI */
+.product_related {
+  margin-top: clamp(64px, 8vw, 110px);
+}
+ 
+ 
+/* TABELA VELICINA (dialog) */
+.size_guide {
+  width: min(560px, calc(100vw - 32px));
+  padding: 0;
+  color: var(--color-text);
+  background-color: #ffffff;
+  border: none;
+  box-shadow: 0 20px 60px rgba(61, 43, 31, 0.25);
+}
+ 
+.size_guide::backdrop {
+  background-color: rgba(61, 43, 31, 0.45);
+}
+ 
+.size_guide_inner {
+  padding: 28px clamp(20px, 4vw, 32px) 32px;
+}
+ 
+.size_guide_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+ 
+.size_guide_head h2 {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 400;
+  font-size: 26px;
+}
+ 
+.size_guide_close {
+  padding: 0 4px;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--color-text);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+ 
+.size_guide_note {
+  margin: 0 0 20px;
+  font-size: 13px;
+  color: rgba(61, 43, 31, 0.65);
+}
+ 
+.size_guide_table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: center;
+}
+ 
+.size_guide_table th,
+.size_guide_table td {
+  padding: 11px 6px;
+  border-bottom: 1px solid #e6dcd5;
+}
+ 
+.size_guide_table thead th {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background-color: #fdf4ef;
+}
+ 
+.size_guide_table tbody th {
+  font-weight: 500;
+}
+ 
+ 
+/* RESPONSIVE */
+@media (max-width: 1000px) {
+  .product_related .home_products {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+ 
+@media (max-width: 800px) {
+  .product_layout {
+    grid-template-columns: 1fr;        /* slika iznad, podaci ispod */
+  }
+ 
+  .product_media {
+    position: static;
+  }
+}
+ 
+@media (max-width: 420px) {
+  .product_actions {
+    height: 50px;
+    gap: 8px;
+  }
+ 
+  .qty_btn,
+  .qty input {
+    width: 34px;
+  }
+ 
+  .product_add {
+    font-size: 12px;
+  }
+ 
+  .product_like {
+    flex-basis: 50px;
+  }
+}

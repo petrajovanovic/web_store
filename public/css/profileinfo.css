@@ -1,0 +1,106 @@
+.profile_details {
+  margin: 0;
+}
+
+/* Nazivi polja su podebljani, sa većim razmakom između grupa. */
+.profile_details dt {
+  margin-top: 24px;
+  font-weight: 700;
+}
+
+.profile_details dt:first-child {
+  margin-top: 0;
+}
+
+/* Podaci su poravnati sa nazivima polja. */
+.profile_details dd {
+  margin: 6px 0 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.profile_other_city {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.profile_new_city {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+}
+
+.profile_new_city legend {
+  padding: 0 6px;
+  font-weight: 700;
+}
+
+.profile_new_city .form_group + .form_group {
+  margin-top: 20px;
+}
+
+/* Dugme prati trenutni izgled naziva polja. */
+.profile_address_toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.profile_address_toggle:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 4px;
+}
+
+/* Odvajamo prvu opciju za izmenu od poslednjeg podatka u profilu. */
+.profile_details + .profile_address_toggle {
+  display: block;
+  margin-top: 36px;
+}
+
+.profile_edit_form {
+  margin-top: 20px;
+}
+
+.profile_edit_form[hidden] {
+  display: none;
+}
+
+/* Promena lozinke je odvojena od forme za lične podatke i adresu. */
+.profile_password_section {
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid var(--color-border);
+}
+
+.profile_address_fields {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  margin: 0;
+  padding: 20px 0 0;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.profile_address_fields > legend {
+  padding: 0 8px 0 0;
+  font-weight: 700;
+}
+
+.profile_address_fields > p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.profile_address_fields [hidden] {
+  display: none;
+}

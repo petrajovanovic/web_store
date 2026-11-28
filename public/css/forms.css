@@ -1,0 +1,212 @@
+/* ===========================
+   RASPORED STRANICE – footer uvek na dnu
+   (važi za ceo sajt; ako si ovo već dodala u styleguide.css, obriši odavde)
+   =========================== */
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+/* na stranici sa formom main postaje flex, da bi forma mogla tačno na sredinu */
+main:has(> .auth) {
+  display: flex;
+}
+
+/* ===========================
+   LOGIN / REGISTRACIJA – boje
+   (promenljive vezane za .auth da se ne sudaraju sa ostatkom sajta)
+   =========================== */
+.auth {
+  --auth-card: #ffffff;
+  --auth-button: #4a3728;            /* ista braon kao footer */
+  --auth-button-hover: #3d2b1f;
+  --auth-input-border: #d9d2cd;
+  --auth-input-hover: #bfb3aa;
+  --auth-text-soft: rgba(61, 43, 31, 0.7);
+  --auth-error: #a23b2a;
+
+  flex: 1;
+  display: flex;
+  align-items: center;               /* vertikalno na sredinu */
+  justify-content: center;           /* horizontalno na sredinu */
+  padding: clamp(32px, 6vh, 72px) 16px;
+  background-color: var(--color-background);
+}
+
+/* ===========================
+   KARTICA SA FORMOM
+   =========================== */
+.auth_box {
+  width: 100%;
+  max-width: 440px;
+  padding: clamp(32px, 5vw, 48px);
+  background-color: var(--auth-card);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 12px 32px rgba(61, 43, 31, 0.06);
+}
+
+.auth_title {
+  margin: 0 0 32px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 32px;
+  font-weight: 400;
+  text-align: center;
+  color: var(--color-text);
+}
+
+/* tanka linija ispod naslova */
+.auth_title::after {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 1px;
+  margin: 16px auto 0;
+  background-color: var(--color-text);
+}
+
+/* ===========================
+   POLJA
+   =========================== */
+.auth_form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form_group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form_group label {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+.form_group input {
+  width: 100%;
+  padding: 13px 14px;
+  font-family: inherit;
+  font-size: 16px;                   /* 16px da iPhone ne zumira stranicu kad se klikne u polje */
+  color: var(--color-text);
+  background-color: #fff;
+  border: 1px solid var(--auth-input-border);
+  border-radius: 0;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form_group input:hover {
+  border-color: var(--auth-input-hover);
+}
+
+.form_group input:focus {
+  border-color: var(--color-text);
+  box-shadow: 0 0 0 3px rgba(61, 43, 31, 0.08);
+}
+
+/* crven okvir tek kad korisnik unese nešto pogrešno, ne odmah na praznom polju */
+.form_group input:user-invalid {
+  border-color: var(--auth-error);
+}
+
+/* ===========================
+   DUGME
+   =========================== */
+.btn {
+  padding: 15px 20px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-background);
+  background-color: var(--auth-button, #4a3728);
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.btn:hover {
+  background-color: var(--auth-button-hover, #3d2b1f);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 3px;
+}
+
+/* u formi dugme ide preko cele širine */
+.auth_form .btn {
+  width: 100%;
+  margin-top: 8px;
+}
+
+/* ===========================
+   LINK ZA PREBACIVANJE (Nemate nalog? / Već imate nalog?)
+   =========================== */
+.auth_switch {
+  margin: 28px 0 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border);
+  font-size: 14px;
+  text-align: center;
+  color: var(--auth-text-soft);
+}
+
+.auth_switch a {
+  color: var(--color-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transition: opacity 0.2s ease;
+}
+
+.auth_switch a:hover {
+  opacity: 0.7;
+}
+
+/* ===========================
+   PORUKA O GREŠCI (za kasnije, kad dođe baza)
+   =========================== */
+.auth_error {
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  font-size: 14px;
+  color: var(--auth-error);
+  background-color: rgba(162, 59, 42, 0.06);
+  border-left: 3px solid var(--auth-error);
+}
+
+/* ===========================
+   TELEFON (ispod 560px)
+   =========================== */
+@media (max-width: 560px) {
+  .auth {
+    align-items: flex-start;         /* na telefonu forma ide gore, ne na sredinu */
+    padding: 24px 16px 40px;
+  }
+
+  .auth_box {
+    padding: 28px 20px;
+  }
+
+  .auth_title {
+    font-size: 28px;
+    margin-bottom: 28px;
+  }
+}

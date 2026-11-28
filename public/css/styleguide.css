@@ -1,0 +1,633 @@
+/* variables */
+body { min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; }   /* main zauzme sav slobodan prostor i gura footer na dno */
+:root
+{
+  --color-background: #fdf4ef;
+  --color-text: #3d2b1f;
+  --color-border: #d9d2cd;
+  --header-height: 84px;
+  --header-width: 1400px;   
+  --content-width: 1240px;  
+
+  /* velicine u headeru koje se postepeno smanjuju kako se ekran suzava
+     clamp(najmanje, zeljeno, najvise) - vw = % sirine ekrana */
+  --nav-font: clamp(15px, 1.4vw, 20px);
+  --icon-size: clamp(24px, 2.4vw, 35px);
+  --logo-height: clamp(44px, 4.2vw, 60px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Montserrat", Arial, sans-serif;
+  color: var(--color-text);
+}
+
+
+.header{
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: var(--color-background);
+    border-bottom: 1px solid var(--color-border);
+box-shadow: 0 2px 6px rgba(61, 43, 31, 0.10), 0 8px 24px rgba(61, 43, 31, 0.14);
+}
+
+.header_elements{
+    max-width: var(--header-width);
+    height: var(--header-height);
+    margin: 0 auto;
+    padding: 0 clamp(16px, 2.5vw, 32px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(24px, 4vw, 80px);
+    /* razmak izmedju logoa, menija i ikonica - smanjuje se zajedno sa ekranom */
+}
+
+/* logo*/
+.logo img{
+    height: var(--logo-height);
+    width: auto;
+    display: block;
+    margin-top: 10px;
+}
+
+.navigation ul{
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 2vw, 26px);
+    /*razmak nikad manji od 10px a nikad veci od 26, razmak 2% sirine od prozora*/
+}
+
+.navigation a{
+    position: relative; /* oznacava da se linija ispod pozicionira na osnovu a linka*/
+    display: inline-block;
+    padding: 6px 0 ;
+    font-size: var(--nav-font);
+    font-weight: 400;
+    color: var(--color-text);
+    text-decoration: none;
+    white-space: nowrap; /* text linka uvek ostaje u 1 redu, nikad se ne slomi u 2*/
+}
+
+/* ::after - css po defaultu pravi iza linka 1 dodatni element, pa cemo ga iskoriti kao liniju ispod*/
+.navigation a::after {
+  content: ""; /*bez texta samo element*/
+  position: absolute; /*posto smo stavili a da je realtive ovo smo abpolute pa ce se pozicionirati na osnovu elementa a (koji je relative)*/
+  left: 0; /*pocinje od leve strane*/
+  bottom: 0; /*nalazi se na donjoj strani*/
+  width: 100%;
+  height: 1px;
+  background-color: var(--color-text);
+  transform: scaleX(0);
+  transform-origin: left; /*pocinje sa leve strane*/
+  transition: transform 0.25s ease;
+}
+
+.navigation a:hover::after,
+.navigation a:focus-visible::after, /*pojavluje se kada tasterom tab dodjemo do tamo*/
+.navigation a.aktivno::after {
+  transform: scaleX(1);
+}
+
+.navigation a.aktivno {
+  font-weight: 500;
+}
+
+/*icons*/
+.icons {
+  display: flex;
+  align-items: center;
+  gap: clamp(28px, 1vw, 14px);
+  flex-shrink: 0;
+}
+
+.header_search {
+  width: clamp(90px, 11vw, 155px);
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+}
+
+@media (max-width: 960px) {
+  .header_search {
+    width: clamp(70px, 18vw, 110px);
+    padding: 6px;
+    font-size: 14px;
+  }
+}
+
+.icons img {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  object-fit: contain;
+  display: block;
+}
+
+/* ===========================
+   DROPDOWN – PROFIL
+   =========================== */
+.account {
+  position: relative;
+  /* razmak od dna ikonice do donje linije headera, da meni "visi" tačno sa headera */
+  --dropdown-offset: calc((var(--header-height) - var(--icon-size)) / 2);
+}
+
+.account_trigger {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.account_dropdown {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: absolute;
+  top: calc(100% + var(--dropdown-offset));
+  left: 50%;
+  transform: translateX(-50%);       /* centriran ispod ikonice */
+  min-width: 190px;
+  background-color: var(--color-background);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 8px 16px rgba(61, 43, 31, 0.08);
+
+  /* sakriven dok se ne hoveruje (opacity umesto display da bi mogao lagano da se pojavi) */
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+/* nevidljivi "most" između ikonice i menija, da meni ne nestane dok prelaziš mišem */
+.account_dropdown::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: calc(var(--dropdown-offset) + 1px);
+}
+
+.account:hover .account_dropdown,
+.account:focus-within .account_dropdown {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* linija između dva pravougaonika */
+.account_dropdown li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.account_dropdown a,
+.account_dropdown button {
+  display: block;                    /* ceo pravougaonik je klikabilan, ne samo tekst */
+  padding: 14px 20px;
+  font-size: 15px;
+  color: var(--color-text);
+  text-decoration: none;
+  text-align: center;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.account_dropdown button {
+  width: 100%;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.account_dropdown a:hover,
+.account_dropdown a:focus-visible,
+.account_dropdown button:hover,
+.account_dropdown button:focus-visible {
+  background-color: var(--color-text);
+  color: var(--color-background);
+}
+
+/* Na telefonu gost ide pravo na prijavu, a prijavljeni otvara meni dodirom. */
+@media (max-width: 960px) {
+  .account_dropdown {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+
+  .account_login + .account_dropdown {
+    display: none;
+  }
+}
+
+.icon {
+  display: block; /* <a> je inline element, a transform ne radi na inline elementima */
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.icon:hover {
+  opacity: 0.7;
+  transform: translateY(-1px);
+}
+
+/* HAMBURGER (sakriven na desktopu) */
+.menu_check {
+  /* checkbox je nevidljiv, ali i dalje radi i sa tastaturom */
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.hamburger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+}
+
+.hamburger span {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background-color: var(--color-text);
+  border-radius: 2px;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.menu_check:focus-visible + .hamburger {
+  outline: 2px solid var(--color-text);
+  outline-offset: 4px;
+}
+
+/*  TELEFON / TABLET (ispod 960px*/
+@media (max-width: 960px) {
+  .header_elements {
+    height: 68px;
+    padding: 0 16px;
+    gap: 12px;               /* na telefonu manji razmak, inace header ne staje u ekran */
+  }
+
+  .hamburger {
+    display: flex;
+    order: -1;               /* hamburger ide levo od logoa */
+  }
+
+  .logo img {
+    height: clamp(30px, 10vw, 40px);  /* veci logo, ali i dalje staje na mali telefon (320px) */
+  }
+
+  .logo {
+    margin-right: auto;      /* logo uz hamburger, ikonice desno */
+  }
+
+  .icons {
+    gap: 6px;
+  }
+
+  .icons img {
+    width: 26px;
+    height: 26px;
+  }
+
+  /* Meni se otvara ispod zaglavlja */
+  .navigation {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background-color: var(--color-background);
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: 0 8px 16px rgba(61, 43, 31, 0.06);
+  }
+
+  .menu_check:checked ~ .navigation {
+    display: block;
+  }
+
+  .navigation ul {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 8px 0;
+  }
+
+  .navigation a {
+    display: block;
+    padding: 14px 24px;
+    font-size: 18px;         /* u otvorenom meniju veci tekst, lakse se klikne prstom */
+  }
+
+  .navigation a::after {
+    display: none;
+  }
+
+  .navigation a:hover,
+  .navigation a.aktivno {
+    background-color: rgba(61, 43, 31, 0.05);
+  }
+
+  /* Hamburger se pretvara u X kad je meni otvoren */
+  .menu_check:checked + .hamburger span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .menu_check:checked + .hamburger span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .menu_check:checked + .hamburger span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+}
+
+
+
+/* Česta pitanja */
+.faq {
+  background-color: var(--color-background);
+  padding: clamp(40px, 7vw, 96px) 16px;
+}
+
+.faq_content {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.faq h1 {
+  margin: 0 0 12px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(34px, 5vw, 56px);
+  font-weight: 400;
+  text-align: center;
+}
+
+.faq_intro,
+.faq_contact {
+  text-align: center;
+  line-height: 1.6;
+}
+
+.faq_intro {
+  margin: 0 0 32px;
+}
+
+.faq details {
+  margin-bottom: 12px;
+  border: 1px solid var(--color-border);
+  background-color: #fff;
+}
+
+.faq summary {
+  padding: 16px 20px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.faq summary:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.faq details p {
+  margin: 0;
+  padding: 0 20px 18px;
+  line-height: 1.6;
+}
+
+.faq_contact {
+  margin: 28px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.faq a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+/* ===========================
+   FOOTER – boje i veličine
+   (promenljive su vezane za .footer da se ne sudaraju sa promenljivama iz headera)
+   =========================== */
+.footer {
+  --footer-background: #4a3728;
+  --footer-text: #fdf4ef;
+  --footer-text-soft: rgba(253, 244, 239, 0.85);
+  --footer-text-muted: rgba(253, 244, 239, 0.55);
+  --footer-border: rgba(253, 244, 239, 0.15);
+  --footer-accent: #e6c7b2;
+  --footer-width: 1400px;            /* ista širina kao header, da logo i ivice budu poravnati */
+
+  background-color: var(--footer-background);
+  color: var(--footer-text);
+  font-family: "Montserrat", Arial, sans-serif;
+}
+
+.footer *,
+.footer *::before,
+.footer *::after {
+  box-sizing: border-box;
+}
+
+.footer_contents {
+  max-width: var(--footer-width);
+  margin: 0 auto;
+  padding: 84px clamp(16px, 2.5vw, 32px) 0;   /* isti bočni razmak kao u headeru */
+}
+
+/* ===========================
+   ČETIRI KOLONE
+   =========================== */
+.footer_columns {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr 1fr 1.3fr;
+  gap: 48px;
+  padding-bottom: 64px;
+  border-bottom: 1px solid var(--footer-border);
+}
+
+a.footer_logo {
+  display: inline-block;
+}
+
+a.footer_logo img {
+  height: 50px;
+  width: auto;
+  display: block;
+  filter: brightness(0) invert(1);
+}
+
+.footer_description {
+  margin: 24px 0 0;
+  max-width: 390px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--footer-text-soft);
+}
+
+.footer_social {
+  list-style: none;
+  margin: 32px 0 0;
+  padding: 0;
+  display: flex;
+  gap: 30px;
+}
+
+.footer_social a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.footer_social img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  display: block;
+
+}
+
+.footer_social a:hover {
+  opacity: 0.7;
+  transform: translateY(-2px);
+}
+
+/* ===========================
+   NASLOVI KOLONA
+   =========================== */
+.footer_header {
+  margin: 0 0 22px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 23px;
+  font-weight: 400;
+  color: var(--footer-text);
+}
+
+/* ===========================
+   LINKOVI (Kupovina, Pomoć)
+   =========================== */
+.footer_links,
+.footer_contact ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.footer_links a,
+.footer_contact a {
+  font-size: 15px;
+  color: var(--footer-text);
+  text-decoration: none;
+  text-underline-offset: 4px;
+  transition: color 0.2s ease;
+}
+
+.footer_links a:hover,
+.footer_contact a:hover {
+  color: var(--footer-accent);
+  text-decoration: underline;
+}
+
+/* ===========================
+   KONTAKT INFO
+   =========================== */
+.footer_contact {
+  font-style: normal;                /* <address> je po defaultu u kurzivu */
+}
+
+.footer_contact li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  overflow-wrap: anywhere;           /* dugačak mejl se lomi na malom ekranu */
+}
+
+.footer_contact img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  flex-shrink: 0;
+
+}
+
+/* ===========================
+   DONJI DEO – AUTORSKA PRAVA
+   =========================== */
+.footer_down {
+  padding: 32px 0 40px;
+  text-align: center;
+}
+
+.footer_down p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--footer-text-muted);
+}
+
+/* Vidljiv okvir za navigaciju tastaturom */
+.footer a:focus-visible {
+  outline: 2px solid var(--footer-text);
+  outline-offset: 4px;
+}
+
+/* ===========================
+   TABLET (ispod 960px, isto kao header) – dve kolone
+   =========================== */
+@media (max-width: 960px) {
+  .footer_contents {
+    padding: 56px 16px 0;            /* 16px sa strane, isto kao header na tabletu */
+  }
+
+  .footer_columns {
+    grid-template-columns: 1fr 1fr;
+    gap: 40px 32px;
+    padding-bottom: 48px;
+  }
+
+  div.footer_logo {
+    grid-column: 1 / -1;             /* logo i opis preko cele širine */
+  }
+}
+
+/* ===========================
+   TELEFON (ispod 560px) – jedna kolona
+   =========================== */
+@media (max-width: 560px) {
+  .footer_contents {
+    padding: 48px 16px 0;
+  }
+
+  .footer_columns {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .footer_down {
+    padding: 24px 0 32px;
+  }
+}

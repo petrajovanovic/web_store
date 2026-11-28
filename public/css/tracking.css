@@ -1,0 +1,329 @@
+/* PROGRESS BAR - koraci kupovine, praćenje porudžbine i stranica Praćenje porudžbine
+   (view/progress-steps.php, view/checkout-steps.php, view/order-tracker.php, view/view-pracenje-porudzbine.php) */
+
+
+/* ===========================
+   TRAKA SA KORACIMA
+   =========================== */
+.progress {
+  --progress-line: #e6dcd5;
+  --progress-done: #7a5137;
+  --progress-current: #4a3728;
+  --progress-soft: rgba(61, 43, 31, 0.55);
+
+  max-width: 640px;
+  margin: 0 0 36px;
+}
+
+/* koraci su kolone iste širine (broj kolona dolazi iz --progress-count) */
+.progress_steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--progress-count), minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* linija ide od centra prvog do centra poslednjeg kruga */
+.progress_steps::before,
+.progress_steps::after {
+  content: "";
+  position: absolute;
+  top: 17px;
+  left: calc(50% / var(--progress-count));
+  height: 3px;
+  border-radius: 2px;
+}
+
+/* siva - ceo put */
+.progress_steps::before {
+  right: calc(50% / var(--progress-count));
+  background-color: var(--progress-line);
+}
+
+/* braon - deo koji je pređen; pri otvaranju stranice se "puni" s leva na desno */
+.progress_steps::after {
+  width: calc((100% - 100% / var(--progress-count)) * var(--progress-fill));
+  background-color: var(--progress-done);
+  transform-origin: left center;
+  animation: progress-fill 0.9s ease-out;
+}
+
+@keyframes progress-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.progress_step {
+  position: relative;
+  z-index: 1;                  /* krugovi su iznad linije */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--progress-soft);
+}
+
+.progress_dot {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--progress-soft);
+  background-color: #ffffff;
+  border: 2px solid var(--progress-line);
+  border-radius: 50%;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.progress_dot svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* završen korak - braon krug sa kvačicom */
+.progress_step.is-done {
+  color: var(--color-text);
+}
+
+.progress_step.is-done .progress_dot {
+  color: #ffffff;
+  background-color: var(--progress-done);
+  border-color: var(--progress-done);
+}
+
+/* trenutni korak - tamniji krug sa svetlim prstenom */
+.progress_step.is-current {
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.progress_step.is-current .progress_dot {
+  color: #ffffff;
+  background-color: var(--progress-current);
+  border-color: var(--progress-current);
+  box-shadow: 0 0 0 5px #f1e4dc;
+}
+
+.progress_label a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.progress_label a:hover {
+  color: var(--progress-done);
+}
+
+.progress_date {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--progress-soft);
+}
+
+/* tekst samo za čitače ekrana ("završeno", "trenutni korak") */
+.progress_sr_only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* mala verzija - kartice u "Moje porudžbine" */
+.progress_compact {
+  max-width: none;
+  margin: 0 0 24px;
+}
+
+.progress_compact .progress_steps::before,
+.progress_compact .progress_steps::after {
+  top: 10px;
+  height: 2px;
+}
+
+.progress_compact .progress_step {
+  gap: 6px;
+  font-size: 11px;
+}
+
+.progress_compact .progress_dot {
+  width: 22px;
+  height: 22px;
+  font-size: 10px;
+}
+
+.progress_compact .progress_dot svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 2.8;
+}
+
+.progress_compact .progress_step.is-current .progress_dot {
+  box-shadow: 0 0 0 3px #f1e4dc;
+}
+
+/* otkazana porudžbina umesto koraka */
+.order_cancelled_note {
+  margin: 0 0 24px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #a23b2a;
+  background-color: #fff5f2;
+  border-left: 3px solid #a23b2a;
+}
+
+
+/* ===========================
+   MOJE PORUDŽBINE - dva dugmeta na kartici
+   =========================== */
+.order_history_actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* svetlo dugme ("Detalji porudžbine") pored tamnog ("Prati porudžbinu") */
+.checkout .btn.btn_outline {
+  color: var(--color-text);
+  background-color: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--color-text);
+}
+
+.checkout .btn.btn_outline:hover {
+  background-color: #fdf4ef;
+}
+
+
+/* ===========================
+   STRANICA PRAĆENJE PORUDŽBINE
+   =========================== */
+.tracking_head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 36px;
+}
+
+.tracking_number {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #6d5a4c;
+}
+
+.checkout .tracking_title {
+  margin: 0 0 8px;
+  font-size: clamp(24px, 2.6vw, 30px);
+}
+
+.tracking_text {
+  max-width: 560px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #6d5a4c;
+}
+
+.tracking_text a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+/* velika traka na stranici praćenja zauzima celu širinu panela */
+.tracking_panel .progress {
+  max-width: none;
+  margin: 0 0 6px;
+}
+
+.tracking_panel .order_cancelled_note {
+  margin: 0;
+}
+
+/* pregled i adresa jedno pored drugog */
+.tracking_grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.tracking_grid .checkout_panel {
+  margin: 0;
+}
+
+.tracking_address p {
+  margin: 0 0 6px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.tracking_actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.checkout .tracking_actions .btn {
+  width: auto;
+  min-width: 240px;
+}
+
+
+/* RESPONSIVE */
+@media (max-width: 850px) {
+  .tracking_grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .progress {
+    margin-bottom: 28px;
+  }
+
+  .progress_step {
+    font-size: 11px;
+  }
+
+  .progress_dot {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+  }
+
+  .progress_steps::before,
+  .progress_steps::after {
+    top: 14px;
+  }
+
+  .progress_date {
+    font-size: 10px;
+  }
+
+  .order_history_actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .checkout .tracking_actions .btn {
+    width: 100%;
+    min-width: 0;
+  }
+}
