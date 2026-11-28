@@ -1,9 +1,9 @@
-// OMILJENO - srca na listi proizvoda, početnoj i stranici proizvoda.
-// Klik na srce šalje formu u pozadini (fetch), bez ponovnog učitavanja stranice:
-//  - srce se odmah popuni ili isprazni,
-//  - server (model-omiljeno-izmeni.php) upisuje promenu u bazu i vraća JSON,
-//  - ako nešto ne uspe, srce se vraća kako je bilo i prikazuje se poruka.
-// Bez JavaScript-a forma se šalje obično i stranica se učita ponovo - radi isto.
+// Favorite - hearts on product list, home page and product page.
+// A click on the heart sends the form in the background (fatch), without reloading the page:
+//  - the heart fills immediately or emptys,
+//  - server (model-preferred-change.php) writes a change in base and returns JSON,
+//  - if something fails, the heart returns as it was and the message is displayed.
+// Without JavaScript form is normally sent and pages are loaded again - do the same.
 
 (function () {
   const forms = document.querySelectorAll('form[data-favorite-form]');
@@ -15,7 +15,7 @@
   let toast = null;
   let toastTimer = null;
 
-  // Mala poruka na dnu ekrana ("Proizvod je dodat u omiljeno. Pogledaj omiljeno").
+  // A small message at the bottom of the screen ("Product is added to your favorite. View favorite").
   function showToast(message, withLink) {
     if (!toast) {
       toast = document.createElement('div');
@@ -29,7 +29,7 @@
     if (withLink) {
       const link = document.createElement('a');
       link.href = favoritesUrl;
-      link.textContent = 'Pogledaj omiljeno';
+      link.textContent = 'View favorites';
       toast.append(' ', link);
     }
 
@@ -38,7 +38,7 @@
     toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 3500);
   }
 
-  // Menja izgled svih srca za isti proizvod (isti proizvod može biti na stranici dva puta).
+  // Changes the appearance of all hearts for the same product (the same product may be on page twice).
   function setFavorite(itemId, isFavorite) {
     document.querySelectorAll('[data-favorite-item="' + itemId + '"]').forEach((button) => {
       const label = isFavorite ? 'Remove from favorites' : 'Add to favorites';
@@ -46,7 +46,7 @@
       button.title = label;
       button.setAttribute('aria-label', button.dataset.favoriteName ? label + ': ' + button.dataset.favoriteName : label);
 
-      // sledeći klik radi suprotno (button.form - i dugme koje je van forme, preko atributa form="...")
+      // the next click works the opposite (button.form - and button that is out of form, over the attribute form="...")
       const actionInput = button.form ? button.form.querySelector('input[name="akcija"]') : null;
       if (actionInput) {
         actionInput.value = isFavorite ? 'ukloni' : 'dodaj';
@@ -58,7 +58,7 @@
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
 
-      // dok čekamo odgovor servera, novi klik na isto srce se ignoriše
+      // While waiting for a server response, a new click on the same heart is ignored
       if (form.dataset.busy === '1') {
         return;
       }
@@ -66,8 +66,8 @@
 
       const itemId = form.querySelector('input[name="item_id"]').value;
       const adding = form.querySelector('input[name="akcija"]').value === 'dodaj';
-      const body = new FormData(form);   // podaci se uzimaju PRE promene izgleda
-      setFavorite(itemId, adding);       // srce se menja odmah, bez čekanja
+      const body = new FormData(form);   // The data is taken prior to appearance changes
+      setFavorite(itemId, adding);       // The heart changes immediately, without waiting
 
       try {
         const response = await fetch(form.action, {
@@ -78,7 +78,7 @@
         });
         const data = await response.json();
 
-        // gost - omiljeno imaju samo prijavljeni korisnici
+        // Saving favorites requires signing in
         if (response.status === 401 && data.login) {
           window.location.href = data.login;
           return;
@@ -86,7 +86,7 @@
 
         if (!response.ok || !data.ok) {
           setFavorite(itemId, !adding);
-          showToast(data.message || 'Omiljeno trenutno ne može da se sačuva. Pokušajte ponovo.', false);
+          showToast(data.message || 'Favorites could not be updated. Try again.', false);
           return;
         }
 
@@ -94,7 +94,7 @@
         showToast(data.message, data.favorite);
       } catch (error) {
         setFavorite(itemId, !adding);
-        showToast('Omiljeno trenutno ne može da se sačuva. Pokušajte ponovo.', false);
+        showToast('Favorites could not be updated. Try again.', false);
       } finally {
         delete form.dataset.busy;
       }

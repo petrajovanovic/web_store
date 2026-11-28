@@ -1,7 +1,7 @@
-// Stranica jednog proizvoda:
-// - poruka o stanju kad se izabere velicina ("Još samo 2 komada...")
-// - dugmici - i + za kolicinu (ne vise od broja komada na stanju)
-// - provera da je velicina izabrana pre dodavanja u korpu
+// Page of one product:
+// - a message about the state when the size is selected ("Just two more pieces ...")
+// - buttons -i + for the amount (not more than the number of pieces in a state)
+// - checking that the size is selected before adding to the basket
 // (srce - omiljeno - radi public/js/favorites.js)
  
 (function () {
@@ -14,7 +14,7 @@
   const stockNote = document.getElementById('stock-note');
   const quantityInput = document.getElementById('quantity');
   const formError = document.getElementById('form-error');
-  const LOW_STOCK = 3; // od koliko komada pisemo "Još samo..."
+  const LOW_STOCK = 3; // How many pieces do we write "Just..."
  
   function getSelectedSize() {
     return form.querySelector('input[name="item_size_id"]:checked');
@@ -22,7 +22,7 @@
  
   function getMaxQuantity() {
     const selected = getSelectedSize();
-    // dok velicina nije izabrana, ogranicenje je 10 komada
+    // Until size is selected, limit is 10 pieces
     return selected ? Math.min(Number(selected.dataset.stock), 10) : 10;
   }
  
@@ -50,15 +50,15 @@
       const size = input.dataset.size;
  
       if (stock <= LOW_STOCK) {
-        const word = stock === 1 ? 'komad' : 'komada';
-        stockNote.textContent = `Još samo ${stock} ${word} u veličini ${size}!`;
+        const word = stock === 1 ? 'item' : 'items';
+        stockNote.textContent = `Only ${stock} ${word} left in size ${size}!`;
         stockNote.classList.add('is-low');
       } else {
-        stockNote.textContent = `Veličina ${size} je na stanju.`;
+        stockNote.textContent = `Size ${size} is in stock.`;
         stockNote.classList.remove('is-low');
       }
  
-      setQuantity(quantityInput.value); // ako je kolicina veca od stanja, smanji je
+      setQuantity(quantityInput.value); // If the quantity is greater than the state, reduce it
       hideError();
     });
   });
@@ -70,18 +70,18 @@
     });
   });
  
-  // ako korisnik sam upise broj
+  // if the user has written a number
   quantityInput.addEventListener('change', () => setQuantity(quantityInput.value));
  
-  // pre slanja u korpu mora biti izabrana velicina
+  // A size is required before adding to the cart
   form.addEventListener('submit', (event) => {
-        // Gost dobija link za prijavu.
+        // The guest gets a link to the application.
     if (form.dataset.loggedIn !== '1') {
       event.preventDefault();
 
       const loginLink = document.createElement('a');
       loginLink.href = form.dataset.loginUrl;
-      loginLink.textContent = 'Prijavite se';
+      loginLink.textContent = 'Sign in';
 
       formError.replaceChildren(loginLink);
       formError.hidden = false;
@@ -89,7 +89,7 @@
     }
     if (!getSelectedSize()) {
       event.preventDefault();
-      showError('Izaberite veličinu.');
+      showError('Choose a size.');
       const firstAvailable = form.querySelector('input[name="item_size_id"]:not(:disabled)');
       if (firstAvailable) {
         firstAvailable.focus();

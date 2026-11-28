@@ -1,37 +1,37 @@
 <?php
 
-// Podaci korpe pripadaju konkretnom korisniku.
-// Ako korisnik nije prijavljen, šaljemo ga na prijavu.
+// The basket data belongs to a specific user.
+// If the user is not logged in, we'll send him on application.
 if (!isset($_SESSION['user_id'])) {
     common_redirect(FILE_INDEX . '?modul=login');
 }
 
-// Token je potreban i kada korisnik otvori korpu direktno.
+// Token is also needed when the user opens the basket directly.
 $_SESSION['cart_token'] ??= bin2hex(random_bytes(32));
 
-// Učitavamo jednokratne poruke prethodne radnje.
+// We're loading one-time messages from previous actions.
 $_output['cart_message'] = $_SESSION['cart_message'] ?? '';
 $_output['cart_error'] = $_SESSION['cart_error'] ?? '';
 
 unset($_SESSION['cart_message'], $_SESSION['cart_error']);
 
-// Naslov će se koristiti u HTML <title> elementu.
-// template_name određuje koji prikaz index.php treba da učita.
+// The title will be used in the HTML <title> element.
+// The template_name specifies which index.php display should be loaded.
 $_output['page_title'] = 'My cart';
 $_output['template_name'] = DIR_VIEW . 'korpa/view-korpa.php';
 
-// Početne vrednosti omogućavaju prikaz prazne korpe.
-// cart_items će sadržati redove sa proizvodima iz korpe.
+// The initial values allow you to show an empty basket.
+// cart_items will contain rows of basket products.
 $_output['cart_items'] = [];
 
-// Ukupnu cenu računamo u parama, kao ceo broj.
-// Na primer, 1.900,50 dinara predstavljamo kao 190050 para.
+// We're counting the total price in cash, like the whole number.
+// For example, we represent 1,900.50 dinars as the 190050 pair.
 $_output['cart_total_cents'] = 0;
 
 try {
-    // Pronalazimo korpu prijavljenog korisnika.
-    // ID uzimamo iz sesije, pa korisnik ne bira čiju korpu otvara.
-    // ORDER BY i LIMIT prate način izbora korpe iz modula za dodavanje.
+    // We're finding a registered user's basket.
+    // We take the ID from the session, so the user doesn't choose whose basket he opens.
+    // ORDER BY and LIMIT follow the way the basket is selected from the add module.
     $carts = common_fetch_all(
         $_db,
         'SELECT `id` FROM `cart`
@@ -42,21 +42,21 @@ try {
         [(int) $_SESSION['user_id']]
     );
 
-    // Ako korisnik još nema korpu, preskačemo upit za njene stavke.
+    // If the user does not have a basket yet, we skip the query for its items.
     // cart_items tada ostaje prazan niz.
     if (!empty($carts)) {
-        // Povezujemo tabele da za svaku stavku dobijemo sve za prikaz.
+        // We connect tables to get everything for each item to display.
         //
-        // cart_has_items čuva količinu i izabranu varijantu.
-        // item_size povezuje proizvod sa veličinom.
-        // item čuva naziv, sliku i cenu proizvoda.
-        // size daje naziv veličine.
-        // color daje naziv boje.
+        // cart_has_items saves the quantity and the selected variant.
+        // item_size connects the product to size.
+        // item preserves the name, image and price of the product.
+        // size gives size name.
+        // color gives the color name.
         //
-        // AS daje jasnije nazive kolonama u rezultatu.
-        // Na primer, s.name postaje size_name.
+        // AS makes it clearer to call the columns in the result.
+        // For example, s.name becomes size_name.
         //
-        // CAST pretvara cenu iz dinara u ceo broj para.
+        // Cast converts the price from dinar to whole money.
         $_output['cart_items'] = common_fetch_all(
             $_db,
             'SELECT ci.`id`, ci.`quantity`, variant.`in_stock`,
@@ -76,11 +76,11 @@ try {
         );
     }
 
-    // Za svaku stavku množimo cenu jednog komada sa količinom.
-    // Rezultate sabiramo da dobijemo ukupan iznos korpe.
+    // For each item we multiply the price of one piece by quantity.
+    // We're collecting the results to get the total amount of the basket.
     foreach ($_output['cart_items'] as $item) {
-        // Proizvod koji je admin uklonio iz prodavnice (is_active = 0) ostaje vidljiv u korpi,
-        // ali se ne racuna u ukupnu cenu jer vise ne moze da se kupi.
+        // The product removed by the admin from the store (is_active = 0) remains visible in the basket,
+        // But it doesn't count at the total price because it can't be bought anymore.
         if ((int) $item['is_active'] !== 1) {
             continue;
         }
@@ -89,7 +89,7 @@ try {
             (int) $item['unit_cents'] * (int) $item['quantity'];
     }
 } catch (mysqli_sql_exception $error) {
-    // Ako upit ne uspe, poruku prosleđujemo prikazu.
-    // View će je pročitati iz niza app_errors.
-    $_output['app_errors'][] = 'Korpu trenutno nije moguće prikazati.';
+    // If the query fails, we forward the message to the display.
+    // View will read it from the App_errors series.
+    $_output['app_errors'][] = 'Your cart could not be loaded.';
 }

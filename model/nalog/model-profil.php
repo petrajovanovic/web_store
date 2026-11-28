@@ -14,27 +14,27 @@ $_output['profile_form_open'] = false;
 $_output['password_form_open'] = false;
 $_output['manual_city'] = false;
 
-// Ista definicija polja koristi se za proveru i prikaz forme.
+// The same definition of the field is used for checking and displaying the form.
 $_output['profile_fields'] = [
     'first_name' => [
-        'label' => 'Ime', 'type' => 'text', 'max' => 30, 'required' => true,
+        'label' => 'First name', 'type' => 'text', 'max' => 30, 'required' => true,
     ],
     'last_name' => [
-        'label' => 'Prezime', 'type' => 'text', 'max' => 50, 'required' => true,
+        'label' => 'Last name', 'type' => 'text', 'max' => 50, 'required' => true,
     ],
     'email' => [
         'label' => 'Email', 'type' => 'email', 'max' => 255, 'required' => true,
     ],
     'phone_number' => [
-        'label' => 'Broj telefona', 'type' => 'tel', 'max' => 20, 'required' => false,
+        'label' => 'Phone number', 'type' => 'tel', 'max' => 20, 'required' => false,
     ],
 ];
 
-// Poruka se prikazuje jednom posle uspešnog čuvanja.
+// The message will be displayed once it is stored successfully.
 $_output['profile_message'] = $_SESSION['profile_message'] ?? '';
 unset($_SESSION['profile_message']);
 
-// Token proverava da je zahtev poslat iz korisnikove forme.
+// Token checks that the request was sent from the user's form.
 $_SESSION['address_token'] ??= bin2hex(random_bytes(32));
 $_SESSION['password_token'] ??= bin2hex(random_bytes(32));
 
@@ -72,11 +72,11 @@ try {
          ORDER BY `name`, `postal_code`'
     );
 } catch (mysqli_sql_exception $error) {
-    $_output['app_errors'][] = 'Podatke trenutno nije moguće učitati.';
+    $_output['app_errors'][] = 'Cannot load data at this time.';
     return;
 }
 
-// Formu unapred popunjavamo trenutnim podacima.
+// We're filling in the form in advance with current data.
 foreach ($_output['profile_fields'] as $name => $settings) {
     $_output['profile_form'][$name] = $profile[$name] ?? '';
 }
@@ -97,14 +97,14 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $action = common_post_text('action');
 if ($action === 'change_password') {
-    // Posebna forma i radnja: promena lozinke ne pokreće izmenu adrese ili profila.
+    // Special form and action: changing the password does not change the address or profile.
     $_output['password_form_open'] = true;
     if (!hash_equals($_SESSION['password_token'], common_post_text('password_token'))) {
-        $_output['app_errors'][] = 'Zahtev nije važeći. Osvežite profil i pokušajte ponovo.';
+        $_output['app_errors'][] = 'The request is invalid. Please refresh the profile and try again.';
         return;
     }
     require_once DIR_CORE . 'functions_account.php';
-    // Prihvatamo samo stringove i čuvamo tačan unos, uključujući razmake.
+    // We only accept strings and keep the exact entry, including the spacing.
     $passwords = [];
     foreach (['current_password', 'new_password', 'new_password_confirm'] as $name) {
         $passwords[] = is_string($_POST[$name] ?? null) ? $_POST[$name] : '';
@@ -112,20 +112,20 @@ if ($action === 'change_password') {
     try {
         $_output['app_errors'] = account_change_password($_db, $userId, ...$passwords);
         if (!$_output['app_errors']) {
-            // Korisnik ostaje prijavljen, sa novim ID-em sesije i tokenom forme.
+            // The user remains logged in, with the new session ID and form token.
             session_regenerate_id(true);
             $_SESSION['password_token'] = bin2hex(random_bytes(32));
-            $_SESSION['profile_message'] = 'Lozinka je uspešno promenjena.';
+            $_SESSION['profile_message'] = 'Password has been successfully changed.';
             common_redirect(FILE_INDEX . '?modul=profil');
         }
     } catch (mysqli_sql_exception $error) {
-        $_output['app_errors'][] = 'Lozinka trenutno nije promenjena. Pokušajte ponovo.';
+        $_output['app_errors'][] = 'The password has not been changed. Please try again.';
     }
-    // Unete lozinke nikada ne prosleđujemo prikazu niti ih čuvamo u sesiji.
+    // Entered passwords are never forwarded to the display or stored in the session.
     return;
 }
 $isProfileSave = $action === 'save_profile';
-// Prepoznajemo i ranije odvojene forme koje mogu biti otvorene u drugoj kartici.
+// We recognize previously separate forms that can be opened in another card.
 $isAddressSave = in_array($action, ['add_address', 'save_address'], true)
     || ($isProfileSave && common_post_text('address_included') === '1');
 
@@ -133,7 +133,7 @@ if (!$isProfileSave && !$isAddressSave) {
     return;
 }
 
-// Zadržavamo unose u istoj formi i posle greške.
+// We keep the entries in the same form and after the mistake.
 foreach (['profile_form' => $isProfileSave, 'address_form' => $isAddressSave] as $formKey => $submitted) {
     if ($submitted) {
         foreach ($_output[$formKey] as $name => $value) {
@@ -148,7 +148,7 @@ $_output['manual_city'] = $isAddressSave && common_post_text('other_city') === '
 $token = common_post_text('address_token');
 
 if (!hash_equals($_SESSION['address_token'], $token)) {
-    $_output['app_errors'][] = 'Zahtev nije važeći. Osvežite profil.';
+    $_output['app_errors'][] = 'Request not valid. Please refresh the profile.';
     return;
 }
 
@@ -162,13 +162,13 @@ if ($isProfileSave) {
         if (($settings['required'] && $value === '')
             || mb_strlen($value, 'UTF-8') > $settings['max']) {
             $_output['app_errors'][] =
-                $settings['label'] . ' — proverite unos. Najviše '
-                . $settings['max'] . ' znakova.';
+                $settings['label'] . ' Check the entry. '
+                . $settings['max'] . ' characters.';
         }
     }
 
     if (!filter_var($form['email'], FILTER_VALIDATE_EMAIL)) {
-        $_output['app_errors'][] = 'Unesite ispravnu email adresu.';
+        $_output['app_errors'][] = 'Please enter a valid email address.';
     }
 }
 
@@ -180,27 +180,27 @@ $hasAddress = $form['street_name'] !== '' || $form['street_number'] !== ''
         : $form['city_choice'] !== '');
 $cityId = null;
 
-// Adresa je opciona. Započeta adresa mora da bude potpuna.
+// The address is optional. The starting address must be complete.
 if ($isAddressSave && $hasAddress) {
     foreach (['street_name' => 70, 'street_number' => 8] as $name => $max) {
         if ($form[$name] === '' || mb_strlen($form[$name], 'UTF-8') > $max) {
             $_output['app_errors'][] = $name === 'street_name'
-                ? 'Unesite ulicu do 70 znakova.'
-                : 'Unesite broj do 8 znakova.';
+                ? 'Enter a street name with up to 70 characters.'
+                : 'Enter the number to 8 characters.';
         }
     }
 
     if ($manualCity) {
         if ($form['new_city_name'] === ''
             || mb_strlen($form['new_city_name'], 'UTF-8') > 30) {
-            $_output['app_errors'][] = 'Unesite naziv mesta do 30 znakova.';
+            $_output['app_errors'][] = 'Enter the place name up to 30 characters.';
         }
 
         if (!preg_match('/\A[0-9]{5}\z/', $form['new_postal_code'])) {
-            $_output['app_errors'][] = 'Poštanski broj mora imati pet cifara.';
+            $_output['app_errors'][] = 'The postal code must be five digits.';
         }
     } else {
-        // Proveravamo puni izbor i određujemo ID na serveru.
+        // We're checking full selection and determining ID on the server.
         $choice = mb_strtolower($form['city_choice'], 'UTF-8');
 
         foreach ($_output['cities'] as $city) {
@@ -212,7 +212,7 @@ if ($isAddressSave && $hasAddress) {
         }
 
         if ($cityId === null) {
-            $_output['app_errors'][] = 'Izaberite mesto iz ponuđene liste.';
+            $_output['app_errors'][] = 'Choose a place from the list offered.';
         }
     }
 }
@@ -224,7 +224,7 @@ if (!empty($_output['app_errors'])) {
 try {
     mysqli_begin_transaction($_db);
 
-    // Čitamo trenutno stanje i zaključavamo korisnika tokom čuvanja.
+    // We read the current state and lock the user down during storage.
     $currentRows = common_fetch_all(
         $_db,
         'SELECT u.`first_name`, u.`last_name`, u.`email`, u.`phone_number`,
@@ -260,7 +260,7 @@ try {
 
     $addressId = $current['adress_id'];
 
-    // Ako se adresa nije promenila, koristimo postojeći zapis.
+    // If the address hasn't changed, we're using an existing record.
     $sameAddress = $addressId !== null
         && $current['street_name'] === $form['street_name']
         && $current['number'] === $form['street_number']
@@ -283,7 +283,7 @@ try {
     $details = $isProfileSave ? $_output['profile_form'] : $current;
     $phone = $details['phone_number'] === '' ? null : $details['phone_number'];
 
-    // Podatke korisnika i adresu potvrđujemo jednom transakcijom.
+    // We confirm the user's data and address with one transaction.
     common_execute(
         $_db,
         'UPDATE `user`
@@ -296,11 +296,11 @@ try {
 
     mysqli_commit($_db);
 
-    $_SESSION['profile_message'] = 'Podaci su sačuvani.';
+    $_SESSION['profile_message'] = 'Data\'s been saved.';
     common_redirect(FILE_INDEX . '?modul=profil');
 } catch (mysqli_sql_exception $error) {
     mysqli_rollback($_db);
     $_output['app_errors'][] = $error->getCode() === 1062
-        ? 'Email ili broj telefona već koristi drugi nalog.'
-        : 'Podaci trenutno nisu sačuvani. Pokušajte ponovo.';
+        ? 'Another account already uses this email or phone number.'
+        : 'The data has not been saved at the moment. Please try again.';
 }

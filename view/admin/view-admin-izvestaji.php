@@ -8,16 +8,16 @@ $report = $_output['report'];
         <?php include DIR_VIEW . 'admin/admin-nav.php'; ?>
         <div class="admin_content admin_reports">
             <header class="admin_head">
-                <h1 class="admin_title">Izveštaji</h1>
-                <p class="admin_subtitle">Porudžbine prema datumu kreiranja. Vrednost prodaje i najprodavaniji proizvodi računaju se iz isporučenih porudžbina.</p>
+                <h1 class="admin_title">Reports</h1>
+                <p class="admin_subtitle">Filter orders by creation date. Sales and bestselling products are based on delivered orders.</p>
             </header>
 
             <form class="admin_report_filter" action="<?= FILE_INDEX ?>" method="get">
                 <input type="hidden" name="modul" value="admin-izvestaji">
-                <label>Od <input type="date" name="od" value="<?= $escape($from) ?>" required></label>
-                <label>Do <input type="date" name="do" value="<?= $escape($to) ?>" required></label>
-                <button class="admin_btn" type="submit">Prikaži</button>
-                <a class="admin_link" href="<?= FILE_INDEX ?>?modul=admin-izvestaji">Poslednjih 12 meseci</a>
+                <label>From <input type="date" name="od" value="<?= $escape($from) ?>" required></label>
+                <label>To <input type="date" name="do" value="<?= $escape($to) ?>" required></label>
+                <button class="admin_btn" type="submit">Show</button>
+                <a class="admin_link" href="<?= FILE_INDEX ?>?modul=admin-izvestaji">Last 12 months</a>
             </form>
 
             <?php if ($_output['app_errors']): ?>
@@ -32,21 +32,21 @@ $report = $_output['report'];
                 <?php [$orders, $delivered, $amount] = $report['summary']; ?>
                 <div class="admin_stats">
                     <div class="admin_stat">
-                        <p class="admin_stat_label">Ukupno porudžbina</p>
-                        <p class="admin_stat_value"><?= number_format($orders, 0, ',', '.') ?></p>
+                        <p class="admin_stat_label">Total orders</p>
+                        <p class="admin_stat_value"><?= number_format($orders, 0, '.', ',') ?></p>
                     </div>
                     <div class="admin_stat">
-                        <p class="admin_stat_label">Isporučene porudžbine</p>
-                        <p class="admin_stat_value"><?= number_format($delivered, 0, ',', '.') ?></p>
+                        <p class="admin_stat_label">Orders delivered</p>
+                        <p class="admin_stat_value"><?= number_format($delivered, 0, '.', ',') ?></p>
                     </div>
                     <div class="admin_stat">
-                        <p class="admin_stat_label">Vrednost isporučenih porudžbina</p>
-                        <p class="admin_stat_value"><?= number_format($amount, 2, ',', '.') ?> RSD</p>
+                        <p class="admin_stat_label">Delivered order value</p>
+                        <p class="admin_stat_value"><?= number_format($amount, 2, '.', ',') ?> RSD</p>
                     </div>
                 </div>
 
                 <?php if ($orders === 0): ?>
-                    <p class="admin_empty">Nema porudžbina u izabranom periodu.</p>
+                    <p class="admin_empty">No orders during the selected period.</p>
                 <?php else: ?>
                     <?php foreach ($report['charts'] as $index => $chart): ?>
                         <section class="admin_panel admin_panel_spaced" aria-labelledby="report-title-<?= $index ?>">
@@ -54,7 +54,7 @@ $report = $_output['report'];
                                 <h2 class="admin_panel_title" id="report-title-<?= $index ?>"><?= $escape($chart['title']) ?></h2>
                             </div>
                             <?php if (!array_filter(array_column($chart['rows'], 1), static fn ($value) => (float) $value > 0)): ?>
-                                <p class="admin_empty">Nema podataka za ovaj prikaz.</p>
+                                <p class="admin_empty">No information available for this display.</p>
                             <?php else: ?>
                                 <div class="admin_report_scroll">
                                     <div class="admin_report_chart" hidden>
@@ -62,7 +62,7 @@ $report = $_output['report'];
                                     </div>
                                 </div>
                                 <details class="admin_report_data" open>
-                                    <summary>Podaci u tabeli</summary>
+                                    <summary>Data in the table</summary>
                                     <div class="admin_table_wrap">
                                         <table class="admin_table" aria-labelledby="report-title-<?= $index ?>">
                                             <thead>
@@ -75,7 +75,7 @@ $report = $_output['report'];
                                                 <?php foreach ($chart['rows'] as [$label, $value]): ?>
                                                     <tr data-value="<?= $escape($value) ?>">
                                                         <th scope="row"><?= $escape($label) ?></th>
-                                                        <td><?= number_format((float) $value, $chart['unit'] === 'RSD' ? 2 : 0, ',', '.') ?></td>
+                                                        <td><?= number_format((float) $value, $chart['unit'] === 'RSD' ? 2 : 0, '.', ',') ?></td>
                                                     </tr>
                                                 <?php endforeach; ?>
                                             </tbody>

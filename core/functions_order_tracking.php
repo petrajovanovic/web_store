@@ -1,36 +1,36 @@
 <?php
-// Praćenje porudžbine - koraci, poruke za kupca i datumi promena statusa.
-// Koriste ga: stranica Praćenje porudžbine, kartice u "Moje porudžbine" i admin detalji porudžbine.
-// Datume promena upisuje admin panel (model-admin-porudzbina.php) u tabelu order_status_history.
+// Order tracking - steps, messages for the customer and status change dates.
+// They use it: the order tracking page, the cards in "My Orders" and the admin details of the order.
+// The date of the change is written by admin panel (model-admin-resp.php) in the order_status_history table.
 
-// Koraci kroz koje porudžbina prolazi, redom (otkazana porudžbina nema svoj korak - prikazuje se posebno).
+// Steps the order goes through, in order (the cancelled order does not have its own step - it is shown separately).
 function tracking_steps()
 {
     return [
-        'received'   => 'Primljena',
-        'processing' => 'U pripremi',
-        'shipped'    => 'Poslata',
-        'delivered'  => 'Isporučena',
+        'received'   => 'Received',
+        'processing' => 'Processing',
+        'shipped'    => 'Shipped',
+        'delivered'  => 'Delivered',
     ];
 }
 
-// Naslov i tekst za kupca, prema trenutnom statusu.
+// Address and text for the customer, according to current status.
 function tracking_message($status)
 {
     $messages = [
-        'received'   => ['Porudžbina je primljena', 'Primili smo vašu porudžbinu. Uskoro počinjemo sa pripremom.'],
-        'processing' => ['Pripremamo vašu porudžbinu', 'Proveravamo i pakujemo vaše proizvode. Javićemo čim paket krene.'],
-        'shipped'    => ['Porudžbina je na putu', 'Paket je predat kurirskoj službi i stiže za 1 do 3 radna dana. Kurir će vas pozvati pre dolaska.'],
-        'delivered'  => ['Porudžbina je isporučena', 'Paket je stigao na vašu adresu. Hvala na kupovini!'],
-        'cancelled'  => ['Porudžbina je otkazana', 'Ova porudžbina je otkazana. Ako imate pitanje, pišite nam preko stranice Kontakt.'],
+        'received'   => ['Order received', 'We\'ve received your order and will start preparing it shortly.'],
+        'processing' => ['We\'re preparing your order', 'We\'re checking and packing your items. We\'ll let you know when your parcel ships.'],
+        'shipped'    => ['Your order is on its way', 'Your parcel is with the courier and should arrive in 1 to 3 business days. The courier will call before delivery.'],
+        'delivered'  => ['Your order has been delivered', 'Your parcel has been delivered. Thank you for shopping with us!'],
+        'cancelled'  => ['Order cancelled', 'This order was cancelled. If you have questions, please use the contact page.'],
     ];
-    return $messages[$status] ?? ['Status nije dostupan', ''];
+    return $messages[$status] ?? ['Status not available', ''];
 }
 
-// Vreme svakog koraka: ['received' => '2026-11-24 12:30:00', 'shipped' => ...].
-// "Primljena" je vreme kada je porudžbina napravljena, a ostali koraci se čitaju iz istorije.
-// Ako je neki status postavljen više puta, uzima se poslednji (MAX).
-// Ako tabela istorije još ne postoji (SQL nije uvezen), prikazuje se samo datum prijema.
+// Time of each step: ['received'=> '2026-11-24 12:30:00', 'shipped'=> ...].
+// "Accepted" is the time when the order was made, and the other steps are read from history.
+// If any status is set multiple times, the last (MAX) is taken.
+// If the history table does not yet exist (SQL is not imported), only the reception date is displayed.
 function tracking_dates($db, $orderId, $createdAt)
 {
     $dates = ['received' => $createdAt];
@@ -55,9 +55,9 @@ function tracking_dates($db, $orderId, $createdAt)
     return $dates;
 }
 
-// Datum za prikaz ispod koraka: "24.11. u 12:30"
+// Date to display below steps: "24.11. at 12:30"
 function tracking_date_label($value)
 {
     $time = strtotime((string) $value);
-    return $time ? date('d.m.', $time) . ' u ' . date('H:i', $time) : '';
+    return $time ? date('M j', $time) . ' at ' . date('H:i', $time) : '';
 }

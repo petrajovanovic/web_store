@@ -1,11 +1,11 @@
 <?php
 
-// Ovaj modul obrađuje samo slanje forme.
+// This module only handles sending form.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     common_redirect(FILE_INDEX . '?modul=proizvodi');
 }
 
-// Provera prijave na serveru.
+// Server login check.
 if (!isset($_SESSION['user_id'])) {
     common_redirect(FILE_INDEX . '?modul=login');
 }
@@ -36,13 +36,13 @@ $quantity = filter_input(
 
 if (!is_int($itemId)) {
     http_response_code(400);
-    exit('Neispravan proizvod.');
+    exit('Invalid product.');
 }
 
-// Posle obrade vraćamo korisnika na isti proizvod.
+// After processing, we return the user to the same product.
 $productUrl = FILE_INDEX . '?modul=proizvod&id=' . $itemId;
 
-// Ako je proizvod dodat sa stranice Omiljeno, vraćamo korisnika tamo (poruku prikazuje ta stranica).
+// If the product is added from the favorite page, we return the user there (the message shows this page).
 if (common_post_text('povratak') === 'omiljeno') {
     $productUrl = FILE_INDEX . '?modul=omiljeno#proizvod-' . $itemId;
 }
@@ -51,20 +51,20 @@ $token = common_post_text('cart_token');
 $sessionToken = $_SESSION['cart_token'] ?? '';
 
 if ($sessionToken === '' || !hash_equals($sessionToken, $token)) {
-    $_SESSION['cart_error'] = 'Zahtev nije važeći. Osvežite proizvod i pokušajte ponovo.';
+    $_SESSION['cart_error'] = 'Request not valid. Please refresh the product and try again.';
     common_redirect($productUrl);
 }
 
 if (!is_int($itemSizeId) || !is_int($quantity)) {
-    $_SESSION['cart_error'] = 'Izaberite veličinu i količinu od 1 do 10.';
+    $_SESSION['cart_error'] = 'Choose size and quantity from 1 to 10.';
     common_redirect($productUrl);
 }
 
 try {
     mysqli_begin_transaction($_db);
 
-    // Zaključavamo korisnika da dva istovremena zahteva
-    // ne naprave dve korpe za isti nalog.
+    // We're locking the user down for two simultaneous requests.
+    // don't make two baskets for the same warrant.
     $users = common_fetch_all(
         $_db,
         'SELECT `id` FROM `user` WHERE `id` = ? FOR UPDATE',
@@ -78,9 +78,9 @@ try {
         common_redirect(FILE_INDEX . '?modul=login');
     }
 
-    // Proveravamo da veličina pripada otvorenom proizvodu
-    // i čitamo trenutno stanje iz baze.
-    // Uslov is_active = 1: proizvod koji je admin uklonio iz prodavnice ne moze da se doda u korpu.
+    // We're checking that the size belongs to an open product.
+    // And we're reading the current situation from base.
+    // The condition is_active = 1: the product that the admin removed from the store cannot be added to the basket.
     $variants = common_fetch_all(
         $_db,
         'SELECT s.`id`, s.`in_stock`
@@ -93,12 +93,12 @@ try {
     );
 
     if (empty($variants)) {
-        throw new RuntimeException('Izabrana veličina nije dostupna za ovaj proizvod.');
+        throw new RuntimeException('The selected size is not available for this product.');
     }
 
     $stock = (int) $variants[0]['in_stock'];
 
-    // Pronalazimo korisnikovu korpu.
+    // We're finding the user's basket.
     $carts = common_fetch_all(
         $_db,
         'SELECT `id` FROM `cart`
@@ -122,7 +122,7 @@ try {
         $cartId = (int) $carts[0]['id'];
     }
 
-    // Da li je ista veličina ovog proizvoda već u korpi?
+    // Is the same size of this product already in the basket?
     $existingItems = common_fetch_all(
         $_db,
         'SELECT `quantity` FROM `cart_has_items`
@@ -137,16 +137,16 @@ try {
 
     $newQuantity = $currentQuantity + $quantity;
 
-    // Pratimo postojeće ograničenje forme od najviše 10 komada.
-    // Ukupna količina u korpi mora biti dostupna na lageru.
+    // We follow the existing form limit of up to 10 pieces.
+    // The total quantity in the basket must be available on the lager.
     if ($newQuantity > min($stock, 10)) {
         throw new RuntimeException(
-            'Tražena količina prelazi stanje na lageru ili ograničenje od 10 komada. '
-            . 'U korpi već imate ' . $currentQuantity . ' komada ove veličine.'
+            'The quantity sought exceeds the condition on the lager or a limit of 10 pieces. '
+            . 'You\'ve already got it in the basket. ' . $currentQuantity . ' pieces of this size.'
         );
     }
 
-    // Dodajemo stavku ili ažuriramo količinu postojećeg reda.
+    // Add an item or update the amount of the existing order.
     common_execute(
         $_db,
         'INSERT INTO `cart_has_items` (`cart_id`, `item_size_id`, `quantity`)
@@ -156,15 +156,15 @@ try {
         [$cartId, $itemSizeId, $newQuantity]
     );
 
-    // Ukupnu cenu računamo iz cena proizvoda u bazi.
+    // The total price is calculated from the price of the product in the base.
     common_cart_recalculate($_db, $cartId);
 
     mysqli_commit($_db);
 
-    $_SESSION['cart_message'] = 'Proizvod je dodat u korpu.';
+    $_SESSION['cart_message'] = 'The product is added to the basket.';
 } catch (mysqli_sql_exception $error) {
     mysqli_rollback($_db);
-    $_SESSION['cart_error'] = 'Proizvod trenutno nije dodat. Pokušajte ponovo.';
+    $_SESSION['cart_error'] = 'The product was not added at the moment. Try again.';
 } catch (RuntimeException $error) {
     mysqli_rollback($_db);
     $_SESSION['cart_error'] = $error->getMessage();

@@ -1,37 +1,37 @@
 <?php
-// Admin - lista svih proizvoda (?modul=admin-proizvodi):
-// pretraga, filter po kategoriji, sortiranje i stranicenje. Svi parametri stizu iz URL-a ($_GET).
+// Admin - list of all products (?module=admin-products):
+// search, category filter, sorting and page sorting. All parameters come from a URL ($_GET).
 
 // Zastita: dalje prolazi samo admin.
 if (!common_require_admin($_db, $_output)) {
     return;
 }
 
-// funkcije za poruke u prozoru (flash) - core/functions_admin.php
+// window message functions (flash) - core/functions_admin.php
 require_once(DIR_CORE . 'functions_admin.php');
 
 $_output['page_title'] = 'Products - Admin';
 $_output['template_name'] = DIR_VIEW . 'admin/view-admin-proizvodi.php';
 $_output['admin_page'] = 'proizvodi';
 
-$perPage = 15; // broj proizvoda po stranici
+$perPage = 15; // number of products per page
 
-// token za forme u tabeli (brisanje i vracanje proizvoda)
+// Formal flux in the table (draining and returning products)
 $_SESSION['admin_token'] ??= bin2hex(random_bytes(32));
 
-// poruka posle brisanja ili vracanja proizvoda (stize preko sesije, posle preusmeravanja)
+// message after deleting or returning a product (over a session, after redirecting)
 $_output['flash'] = admin_take_flash();
 
-// nacini sortiranja: kljuc ide u URL, a SQL je napisan ovde (tekst iz URL-a nikad ne ide direktno u SQL)
+// sorting methods: key goes to URL, and SQL is written here (text from URL never goes directly to SQL)
 $sortOptions = [
     'najnovije'      => ['label' => 'Newest',              'sql' => 'i.`date_created` DESC, i.`id` DESC'],
     'naziv'          => ['label' => 'Name: A–Z',             'sql' => 'i.`name` ASC, i.`id` ASC'],
     'cena-rastuce'   => ['label' => 'Price: low to high',    'sql' => 'i.`price` ASC, i.`id` ASC'],
     'cena-opadajuce' => ['label' => 'Price: high to low',    'sql' => 'i.`price` DESC, i.`id` DESC'],
-    'stanje'         => ['label' => 'Stanje: najmanje prvo',  'sql' => '`stock` ASC, i.`name` ASC'],
+    'stanje'         => ['label' => 'Stock: low to high',  'sql' => '`stock` ASC, i.`name` ASC'],
 ];
 
-// Pravi adresu ove stranice sa zadatim parametrima (za stranicenje u view-u).
+// The actual address of this page with the specified parameters (for the page in the view).
 function admin_products_url($query)
 {
     return FILE_INDEX . '?' . http_build_query(['modul' => 'admin-proizvodi'] + $query);
@@ -46,7 +46,7 @@ $_output['total_pages'] = 1;
 $_output['per_page'] = $perPage;
 $_output['query'] = [];
 
-// 1. citanje parametara iz URL-a
+// Could not close temporary folder: %s
 $searchText = common_search_text($_GET['q'] ?? '');
 
 $categoryId = filter_input(INPUT_GET, 'kategorija', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -61,7 +61,7 @@ $page = filter_input(INPUT_GET, 'strana', FILTER_VALIDATE_INT, ['options' => ['m
 $page = is_int($page) ? $page : 1;
 
 try {
-    // 2. kategorije za padajuci meni filtera
+    // Category 2 for dropdown filter menu
     $_output['categories'] = common_fetch_all($_db, 'SELECT `id`, `name` FROM `category` ORDER BY `name`');
 
     // 3. sastavljanje WHERE dela - svaka vrednost ide kroz ?
@@ -84,16 +84,16 @@ try {
 
     $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
 
-    // 4. ukupan broj proizvoda za izabrane filtere (za stranicenje)
+    // 4. total number of products for selected filters (for site)
     $total = (int) common_fetch_all($_db, "SELECT COUNT(*) AS `total` FROM `item` i {$whereSql}", $types, $params)[0]['total'];
     $totalPages = max(1, (int) ceil($total / $perPage));
     $page = min($page, $totalPages);
     $offset = ($page - 1) * $perPage;
 
-    // 5. proizvodi za trenutnu stranicu
-    //    stock         = ukupno komada svih velicina
+    // 5. products for the current page
+    //    Stock = total pieces of all sizes
     //    sold_out_sizes = koliko velicina ima 0 komada
-    //    LEFT JOIN na item_size da se prikaze i proizvod koji jos nema nijednu velicinu
+    //    LEFT JOIN on item_size to display and a product that does not yet have any size
     $_output['items'] = common_fetch_all(
         $_db,
         "SELECT i.`id`, i.`name`, i.`price`, i.`photo`, i.`date_created`, i.`is_active`,
@@ -116,10 +116,10 @@ try {
     $_output['page'] = $page;
     $_output['total_pages'] = $totalPages;
 } catch (mysqli_sql_exception $error) {
-    $_output['app_errors'][] = 'Proizvode trenutno nije moguće prikazati.';
+    $_output['app_errors'][] = 'Products are currently unavailable.';
 }
 
-// 6. izabrani filteri - za formu i za linkove stranicenja
+// 6. selected filters - for form and link pages
 $_output['search_text'] = $searchText;
 $_output['category_id'] = $categoryId;
 $_output['sort'] = $sort;

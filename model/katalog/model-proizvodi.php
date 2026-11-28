@@ -1,16 +1,16 @@
 <?php
-// Stranica sa proizvodima: prikaz iz baze, pretraga (?q=...), filtriranje (kategorija, boja, cena),
-// sortiranje i stranicenje. Svi filteri se citaju iz URL-a ($_GET).
+// Product page: display from base, search (?q=...), filtering (category, color, price),
+// sorting and sorting. All filters are read from URL ($_GET).
  
-$perPage = 9; // broj proizvoda po stranici (3 reda po 3 kartice)
+$perPage = 9; // number of products per page (3 rows of 3 cards)
  
-// Pravi adresu stranice sa proizvodima sa zadatim parametrima (koristi se u view-u)
+// The actual address of the page with the specified parameters products (used in the view)
 function products_url($query)
 {
     return FILE_INDEX . '?' . http_build_query(['modul' => 'proizvodi'] + $query);
 }
  
-// nacini sortiranja: kljuc ide u URL, sql ide u ORDER BY (nikad ne ubacujemo tekst iz URL-a direktno u SQL)
+// sorting methods: key goes to URL, sql goes to ORDER BY (never insert text from URL directly into SQL)
 $sortOptions = [
     'najnovije'      => ['label' => 'Newest',          'sql' => 'i.`date_created` DESC, i.`id` DESC'],
     'cena-rastuce'   => ['label' => 'Price: low to high', 'sql' => 'i.`price` ASC, i.`id` ASC'],
@@ -31,7 +31,7 @@ $_output['per_page'] = $perPage;
 $_output['sort_options'] = $sortOptions;
  
 try {
-    // 1. sve kategorije sa brojem proizvoda (za filter sa leve strane)
+    // 1. all categories with number of products (for left-hand filter)
     $categories = []; // slug => [id, name, count]
     foreach (common_fetch_all($_db,
         'SELECT c.`id`, c.`name`, COUNT(i.`id`) AS `item_count`
@@ -46,7 +46,7 @@ try {
         ];
     }
  
-    // 2. boje koje imaju bar jedan proizvod (hex = boja kruzica, admin je bira kod dodavanja boje)
+    // 2. colors that have at least one product (hex = circle colour, admin is chosen when adding color)
     $colors = []; // id => [name, hex, count]
     foreach (common_fetch_all($_db,
         'SELECT co.`id`, co.`color`, co.`hex`, COUNT(i.`id`) AS `item_count`
@@ -61,10 +61,10 @@ try {
         ];
     }
  
-    // 3. najniza i najvisa cena (za placeholder u poljima za cenu)
+    // 3rd lowest and highest price (for placeholder in price fields)
     $bounds = common_fetch_all($_db, 'SELECT MIN(`price`) AS `min_price`, MAX(`price`) AS `max_price` FROM `item` WHERE `is_active` = 1')[0];
  
-    // 4. citanje filtera iz URL-a - prihvatamo samo vrednosti koje stvarno postoje u bazi
+    // 4. Reading a URL filter - we only accept values that really exist in the database
     // (array) omogucava i jednu kategoriju (?kategorija=pantalone) i vise njih (?kategorija[]=...)
     $selectedCategories = array_values(array_unique(array_filter(
         (array) ($_GET['kategorija'] ?? []),
@@ -81,10 +81,10 @@ try {
     $priceFrom = is_int($priceFrom) ? $priceFrom : null;
     $priceTo = is_int($priceTo) ? $priceTo : null;
     if ($priceFrom !== null && $priceTo !== null && $priceFrom > $priceTo) {
-        [$priceFrom, $priceTo] = [$priceTo, $priceFrom]; // ako je korisnik zamenio polja
+        [$priceFrom, $priceTo] = [$priceTo, $priceFrom]; // if user has replaced fields
     }
  
-    // tekst iz pretrage u headeru
+    // search text in the header
     $searchText = common_search_text($_GET['q'] ?? '');
  
     $sort = $_GET['sort'] ?? 'najnovije';
@@ -96,7 +96,7 @@ try {
     $page = is_int($page) ? $page : 1;
  
     // 5. sastavljanje WHERE dela - svaka vrednost ide kroz ? (pripremljeni upit)
-    // sakriveni proizvodi (is_active = 0) se nikad ne prikazuju u prodavnici
+    // hidden products (is_active = 0) are never shown in the store
     $where = ['i.`is_active` = 1'];
     $types = '';
     $params = [];
@@ -128,7 +128,7 @@ try {
         array_push($params, ...$searchParams);
     }
 
-    // Prikaži koliko proizvoda svaka boja ima uz izabranu kategoriju, cenu i pretragu.
+    // Display how many colour products each product has with its selected category, price and search.
     if (count($where) > 1) {
         $colorWhereSql = implode(' AND ', $where);
         $colorCounts = array_column(common_fetch_all($_db,
@@ -149,13 +149,13 @@ try {
  
     $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
  
-    // 6. ukupan broj proizvoda za izabrane filtere (potreban za stranicenje)
+    // 6. total number of products for selected filters (needed to be printed)
     $total = (int) common_fetch_all($_db, "SELECT COUNT(*) AS `total` FROM `item` i {$whereSql}", $types, $params)[0]['total'];
     $totalPages = max(1, (int) ceil($total / $perPage));
-    $page = min($page, $totalPages); // ako neko upise stranu 99, prikazujemo poslednju
+    $page = min($page, $totalPages); // If someone writes page 99, we show the last
     $offset = ($page - 1) * $perPage;
  
-    // 7. proizvodi za trenutnu stranicu + ukupno stanje na lageru (za oznaku "Rasprodato")
+    // 7. products for the current page + total condition on the lager (for "Soldo" label)
     $items = common_fetch_all($_db,
         "SELECT i.`id`, i.`name`, i.`price`, i.`photo`, COALESCE(SUM(s.`in_stock`), 0) AS `stock`
          FROM `item` i
@@ -168,7 +168,7 @@ try {
         array_merge($params, [$perPage, $offset])
     );
  
-    // 8. naslov stranice: ako je izabrana tacno jedna kategorija, koristimo njen naziv
+    // Page title 8: If exactly one category is selected, we use its name
     if (count($selectedCategories) === 1) {
         $_output['heading'] = $categories[$selectedCategories[0]]['name'];
     } elseif (count($selectedCategories) > 1) {
@@ -179,7 +179,7 @@ try {
     }
     $_output['page_title'] = $searchText !== '' ? 'Search: ' . $searchText : $_output['heading'];
  
-    // 9. trenutni filteri u obliku za URL (za stranicenje, da se filteri ne izgube)
+    // 9. Current URL-based filters (for sites not to lose filters)
     $query = [];
     if ($searchText !== '') $query['q'] = $searchText;
     if ($selectedCategories) $query['kategorija'] = $selectedCategories;
@@ -206,9 +206,9 @@ try {
     $_output['active_filter_count'] = count($selectedCategories) + count($selectedColors)
         + ($priceFrom !== null ? 1 : 0) + ($priceTo !== null ? 1 : 0);
 } catch (mysqli_sql_exception $error) {
-    $_output['app_errors'][] = 'Proizvodi trenutno nisu dostupni. Pokušajte ponovo.';
+    $_output['app_errors'][] = 'Products are not currently available. Try again.';
 }
 
-// proizvodi koje je prijavljeni korisnik dodao u omiljeno - njihovo srce je popunjeno
+// products that the registered user added to their favorite - their heart is filled
 require_once(DIR_CORE . 'functions_favorites.php');
 $_output['favorite_ids'] = favorites_item_ids($_db);

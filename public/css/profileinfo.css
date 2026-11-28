@@ -2,7 +2,7 @@
   margin: 0;
 }
 
-/* Nazivi polja su podebljani, sa većim razmakom između grupa. */
+/* Field names are reinforced, with a greater distance between groups. */
 .profile_details dt {
   margin-top: 24px;
   font-weight: 700;
@@ -12,7 +12,7 @@
   margin-top: 0;
 }
 
-/* Podaci su poravnati sa nazivima polja. */
+/* The data is aligned with the field names. */
 .profile_details dd {
   margin: 6px 0 0;
   line-height: 1.6;
@@ -42,7 +42,7 @@
   margin-top: 20px;
 }
 
-/* Dugme prati trenutni izgled naziva polja. */
+/* The button follows the current appearance of a field name. */
 .profile_address_toggle {
   padding: 0;
   border: 0;
@@ -59,7 +59,7 @@
   outline-offset: 4px;
 }
 
-/* Odvajamo prvu opciju za izmenu od poslednjeg podatka u profilu. */
+/* We're separating the first option from the last data in the profile. */
 .profile_details + .profile_address_toggle {
   display: block;
   margin-top: 36px;
@@ -73,7 +73,7 @@
   display: none;
 }
 
-/* Promena lozinke je odvojena od forme za lične podatke i adresu. */
+/* Password change is separate from form for personal data and address. */
 .profile_password_section {
   margin-top: 36px;
   padding-top: 28px;

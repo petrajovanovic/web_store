@@ -1,8 +1,8 @@
 <?php
-// Praćenje porudžbine (?modul=pracenje-porudzbine&id=12): status porudžbine sa datumom svakog koraka.
-// Kupac vidi samo svoje porudžbine - ID kupca se uzima iz sesije, a ne iz URL-a.
+// Order tracking (?module= follow-up&id=12): order status with each step date.
+// Customer only sees your orders - Customer ID is taken from the session, not from the URL.
 
-// porudžbine vidi samo prijavljen kupac
+// orders see only registered customer
 if (!isset($_SESSION['user_id'])) {
     common_redirect(FILE_INDEX . '?modul=login');
 }
@@ -15,7 +15,7 @@ $order = null;
 
 if (is_int($orderId)) {
     try {
-        // uslov user_id = ? - tuđa porudžbina se ne može otvoriti ni ako se ID upiše ručno
+        // condition user_id =? - other order cannot be opened even if ID is entered manually
         $rows = common_fetch_all(
             $_db,
             'SELECT o.`id`, o.`created_at`, o.`price`, o.`status`, o.`payment_method`,
@@ -33,7 +33,7 @@ if (is_int($orderId)) {
     }
 }
 
-// porudžbina ne postoji ili nije ovog kupca - stranica 404
+// order does not exist or is not this customer - page 404
 if ($order === null) {
     http_response_code(404);
     $_output['page_title'] = 'Order not found';
@@ -44,5 +44,5 @@ if ($order === null) {
 $_output['page_title'] = 'Track order #' . $orderId;
 $_output['template_name'] = DIR_VIEW . 'porudzbine/view-pracenje-porudzbine.php';
 $_output['order'] = $order;
-// datum svakog koraka: Primljena (kada je napravljena), pa promene koje je upisao admin
+// Date of each step: Received (when made), then changes entered by admin
 $_output['status_dates'] = tracking_dates($_db, $orderId, $order['created_at']);

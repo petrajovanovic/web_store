@@ -1,7 +1,7 @@
-// Stranica sa proizvodima:
-// - filteri se primenjuju cim se cekira kategorija/boja ili promeni sortiranje
-// - prazna polja za cenu se ne salju (da adresa bude cista)
-// - na telefonu dugme "Filteri" otvara/zatvara levu kolonu
+// Product page:
+// - filters are applied as soon as the category/colour is checked or the sorting is changed
+// - empty price boxes are not sent (to be address clear)
+// - on the phone the "Filters" button opens/closes the left column
  
 (function () {
   const form = document.getElementById('filter-form');
@@ -13,7 +13,7 @@
   const toggleButton = document.querySelector('.filters_toggle');
   const filtersPanel = document.getElementById('shop-filters');
  
-  // requestSubmit (za razliku od submit) pokrece i "submit" dogadjaj ispod
+  // requestSubmit (as opposed to submit) starts and "submit" event below
   function applyFilters() {
     if (typeof form.requestSubmit === 'function') {
       form.requestSubmit();
@@ -22,7 +22,7 @@
     }
   }
  
-  // cekiranje kategorije ili boje odmah primenjuje filter
+  // Category or colour checking immediately applies filter
   form.addEventListener('change', (event) => {
     if (event.target.type === 'checkbox') {
       applyFilters();
@@ -34,7 +34,7 @@
     sortSelect.addEventListener('change', applyFilters);
   }
  
-  // pre slanja iskljucujemo prazna polja za cenu i podrazumevano sortiranje
+  // Before sending, disable empty boxes for price and default sorting
   form.addEventListener('submit', () => {
     form.querySelectorAll('input[type="number"]').forEach((input) => {
       if (input.value.trim() === '') {
@@ -47,7 +47,7 @@
     }
   });
  
-  // kad se korisnik vrati dugmetom "Nazad", polja ponovo moraju biti aktivna
+  // When the user returns "Back" button, the fields must be active again
   window.addEventListener('pageshow', () => {
     form.querySelectorAll('input[type="number"]').forEach((input) => {
       input.disabled = false;
@@ -57,14 +57,14 @@
     }
   });
  
-  // otvaranje i zatvaranje filtera na manjim ekranima
+  // Open and close filters on smaller screens
   if (toggleButton && filtersPanel) {
     const closeButton = filtersPanel.querySelector('.filters_close');
  
     function setOpen(isOpen) {
       filtersPanel.classList.toggle('is-open', isOpen);
       toggleButton.setAttribute('aria-expanded', String(isOpen));
-      document.body.style.overflow = isOpen ? 'hidden' : ''; // stranica se ne skroluje dok je panel otvoren
+      document.body.style.overflow = isOpen ? 'hidden' : ''; // The page is not scrolling while the panel is open
       if (isOpen && closeButton) {
         closeButton.focus();
       }

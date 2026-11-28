@@ -1,22 +1,22 @@
 <?php
-// Bocni meni admin panela - ukljucuje se na pocetku svakog admin view-a.
+// Side menu admin panel - it starts at the beginning of each admin view.
 // Svaka nova admin stranica dodaje ovde jedan red.
-// Kljuc (npr. 'pregled') se poredi sa $_output['admin_page'] iz modela, da bi se oznacio trenutni link.
+// The key (e. g. 'view') is compared to $_output['admin_page' from the model to mark the current link.
 $adminLinks = [
-    'pregled' => ['label' => 'Pregled', 'modul' => 'admin'],
-    'izvestaji' => ['label' => 'Izveštaji', 'modul' => 'admin-izvestaji'],
-    'porudzbine' => ['label' => 'Porudžbine', 'modul' => 'admin-porudzbine'],
-    'proizvodi' => ['label' => 'Proizvodi', 'modul' => 'admin-proizvodi'],
-    'kategorije' => ['label' => 'Kategorije i boje', 'modul' => 'admin-kategorije'],
-    'korisnici' => ['label' => 'Korisnici', 'modul' => 'admin-korisnici'],
-    'poruke' => ['label' => 'Poruke', 'modul' => 'admin-poruke'],
+    'pregled' => ['label' => 'Overview', 'modul' => 'admin'],
+    'izvestaji' => ['label' => 'Reports', 'modul' => 'admin-izvestaji'],
+    'porudzbine' => ['label' => 'Orders', 'modul' => 'admin-porudzbine'],
+    'proizvodi' => ['label' => 'Products', 'modul' => 'admin-proizvodi'],
+    'kategorije' => ['label' => 'Categories and colors', 'modul' => 'admin-kategorije'],
+    'korisnici' => ['label' => 'Users', 'modul' => 'admin-korisnici'],
+    'poruke' => ['label' => 'Messages', 'modul' => 'admin-poruke'],
 ];
 $currentAdminPage = $_output['admin_page'] ?? '';
 ?>
 <aside class="admin_sidebar">
     <p class="admin_sidebar_title">Admin dashboard</p>
 
-    <nav aria-label="Admin meni">
+    <nav aria-label="Admin menu">
         <ul class="admin_nav">
             <?php foreach ($adminLinks as $key => $link): ?>
                 <li>
@@ -30,5 +30,5 @@ $currentAdminPage = $_output['admin_page'] ?? '';
         </ul>
     </nav>
 
-    <a href="<?= FILE_INDEX ?>" class="admin_back">&larr; Nazad na sajt</a>
+    <a href="<?= FILE_INDEX ?>" class="admin_back">← Back to site</a>
 </aside>

@@ -1,4 +1,4 @@
-/* STRANICA SA PROIZVODIMA (modul=proizvodi) */
+/* PRODUCT CONCERNED (module=products) */
  
 .shop {
   --shop-bg: #fdf4ef;
@@ -18,7 +18,7 @@
   padding: 0 clamp(16px, 4vw, 48px);
 }
  
-/* putanja i naslov */
+/* path and title */
 .shop_breadcrumb {
   display: flex;
   flex-wrap: wrap;
@@ -96,7 +96,7 @@
  
 /* FILTERI */
 .shop_filters {
-  position: sticky;                       /* filteri prate skrol, ispod headera */
+  position: sticky;                       /* filters follow the scroll, below the header */
   top: calc(var(--header-height) + 24px);
   padding: 24px 22px;
   background-color: var(--shop-panel);
@@ -129,7 +129,7 @@
   color: var(--shop-accent-hover);
 }
  
-/* X za zatvaranje - vidi se samo na telefonu */
+/* X to close - see only on the phone */
 .filters_close {
   display: none;
   margin-left: 12px;
@@ -160,7 +160,7 @@
 }
  
 .filter_legend {
-  float: left;                 /* legend inace sedi na liniji okvira - ovako je normalan naslov */
+  float: left;                 /* legend usually sits on the frame line - this is the normal title */
   width: 100%;
   padding: 0;
   margin-bottom: 10px;
@@ -170,12 +170,12 @@
   text-transform: uppercase;
 }
  
-/* sve ispod naslova grupe ide u novi red */
+/* anything below the group title goes into a new row */
 .filter_group > :not(legend) {
   clear: both;
 }
  
-/* jedan red u filteru (checkbox + naziv + broj) */
+/* one row in a filter (checkbox + name + number) */
 .filter_option,
 .filter_color {
   position: relative;
@@ -187,7 +187,7 @@
   cursor: pointer;
 }
  
-/* pravi checkbox je sakriven, a crtamo svoj (.filter_check / .swatch) */
+/* The real checkbox is hidden, and we draw our own (.filter_check / .swatch) */
 .filter_option input,
 .filter_color input {
   position: absolute;
@@ -208,7 +208,7 @@
 .filter_option input:checked + .filter_check {
   border-color: var(--color-text);
   background-color: var(--color-text);
-  /* kvacica nacrtana kao SVG */
+  /* A tick box drawn as SVG */
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23fdf4ef' stroke-width='1.8'/%3E%3C/svg%3E");
   background-size: 100% 100%;
 }
@@ -247,7 +247,7 @@
   font-size: 13px;
 }
  
-/* kruzici za boje */
+/* Colour circles */
 .swatch {
   flex: 0 0 auto;
   width: 20px;
@@ -258,7 +258,7 @@
 }
  
 .swatch_pattern {
-  /* "cvetna" boja - sarena mesavina */
+  /* "flower" color - sarin mesavin */
   background: conic-gradient(#e8b4b8, #a23b2a, #f3e9d2, #6b7b5a, #e8b4b8);
 }
  
@@ -327,7 +327,7 @@
 }
  
  
-/* TRAKA IZNAD PROIZVODA (broj + sortiranje) */
+/* TREATMENT OF THE PRODUCT CONCERNED (number + sorting) */
 .shop_toolbar {
   display: flex;
   align-items: center;
@@ -361,7 +361,7 @@
   border-radius: 0;
   cursor: pointer;
   appearance: none;
-  /* strelica nacrtana kao SVG */
+  /* arrow drawn as SVG */
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%233d2b1f' stroke-width='1.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 12px center;
@@ -373,7 +373,7 @@
   outline-offset: 2px;
 }
  
-/* dugme "Filteri" vidi se samo na manjim ekranima */
+/* The "Filters" button is only visible on smaller screens */
 .filters_toggle {
   display: none;
   padding: 9px 16px;
@@ -386,7 +386,7 @@
 }
  
  
-/* MREZA PROIZVODA (kartice su stilizovane u home.css - .product_card) */
+/* NETWORK PRODUCTS (cards stylized in home.css - .product_card) */
 .shop_grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -418,7 +418,7 @@
   background-color: rgba(61, 43, 31, 0.85);
 }
  
-/* kad nema proizvoda */
+/* when there is no product */
 .shop_empty {
   padding: clamp(40px, 6vw, 72px) 24px;
   text-align: center;
@@ -499,16 +499,16 @@ a.pagination_arrow:hover {
  
 @media (max-width: 860px) {
   .shop_layout {
-    grid-template-columns: minmax(0, 1fr); /* filteri vise nisu sa strane */
+    grid-template-columns: minmax(0, 1fr); /* filters are no longer on the page */
   }
  
-  /* filteri postaju panel koji izlazi sa leve strane */
+  /* filters become a panel that goes out on the left side */
   .shop_filters {
     position: fixed;
     top: 0;
     left: 0;
     bottom: 0;
-    z-index: 300;                        /* iznad headera */
+    z-index: 300;                        /* above header */
     width: min(320px, 86vw);
     overflow-y: auto;
     border: none;
@@ -520,7 +520,7 @@ a.pagination_arrow:hover {
   .shop_filters.is-open {
     visibility: visible;
     transform: translateX(0);
-    box-shadow: 0 0 0 100vmax rgba(61, 43, 31, 0.35);   /* zatamni ostatak stranice */
+    box-shadow: 0 0 0 100vmax rgba(61, 43, 31, 0.35);   /* darken the rest of the page */
   }
  
   .filters_toggle,

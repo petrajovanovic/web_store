@@ -1,9 +1,9 @@
 <?php
-// Admin - sve porudžbine (?modul=admin-porudzbine):
-// kartice sa brojevima, jezičci po statusu, pretraga, sortiranje i straničenje. Parametri stižu iz URL-a ($_GET).
-// Stranica samo prikazuje porudžbine - status se menja na stranici detalja (model-admin-porudzbina.php).
+// Admin - all orders (?module=admin-recommendations):
+// tabs with numbers, tabs per status, search, sorting and page selection. Parameters are coming from a URL ($_GET).
+// The page only shows the order - the status changes on the detail page (model-admin-referbina.php).
 
-// Zaštita: dalje prolazi samo admin.
+// Protection: only the admin is still passing.
 if (!common_require_admin($_db, $_output)) {
     return;
 }
@@ -14,10 +14,10 @@ $_output['page_title'] = 'Orders - Admin';
 $_output['template_name'] = DIR_VIEW . 'admin/view-admin-porudzbine.php';
 $_output['admin_page'] = 'porudzbine';
 
-$perPage = 15; // broj porudžbina po stranici
+$perPage = 15; // Number of orders per page
 $statuses = admin_order_statuses();
 
-// jezičci: ključ ide u URL (?status=nove), a vrednost je status u bazi
+// Languages: key goes to URL (?status=new), and value is status in database
 $statusTabs = [
     'nove'       => 'received',
     'u-pripremi' => 'processing',
@@ -26,15 +26,15 @@ $statusTabs = [
     'otkazane'   => 'cancelled',
 ];
 
-// sortiranje: ključ ide u URL, a SQL je napisan ovde (tekst iz URL-a nikad ne ide direktno u SQL)
+// sort: key goes to URL, and SQL is written here (text from URL never goes directly to SQL)
 $sortOptions = [
     'najnovije'      => ['label' => 'Newest',        'sql' => 'o.`created_at` DESC, o.`id` DESC'],
-    'najstarije'     => ['label' => 'Najstarije',       'sql' => 'o.`created_at` ASC, o.`id` ASC'],
-    'iznos-opadajuce' => ['label' => 'Iznos: veći ka manjem', 'sql' => 'o.`price` DESC, o.`id` DESC'],
-    'iznos-rastuce'  => ['label' => 'Iznos: manji ka većem', 'sql' => 'o.`price` ASC, o.`id` ASC'],
+    'najstarije'     => ['label' => 'Oldest first',       'sql' => 'o.`created_at` ASC, o.`id` ASC'],
+    'iznos-opadajuce' => ['label' => 'Amount: higher to lower', 'sql' => 'o.`price` DESC, o.`id` DESC'],
+    'iznos-rastuce'  => ['label' => 'Amount: lower to higher', 'sql' => 'o.`price` ASC, o.`id` ASC'],
 ];
 
-// Pravi adresu ove stranice sa zadatim parametrima (jezičci, straničenje).
+// The actual address of this page with the specified parameters (languages, pages).
 function admin_orders_url($query)
 {
     return FILE_INDEX . '?' . http_build_query(['modul' => 'admin-porudzbine'] + $query);
@@ -51,12 +51,12 @@ $_output['page'] = 1;
 $_output['total_pages'] = 1;
 $_output['per_page'] = $perPage;
 
-// 1. čitanje parametara iz URL-a (prihvatamo samo poznate vrednosti)
+// 1. Reading parameters from a URL (accepting only known values)
 $searchText = common_search_text($_GET['q'] ?? '');
 
 $tab = $_GET['status'] ?? '';
 if (!is_string($tab) || !isset($statusTabs[$tab])) {
-    $tab = '';   // sve porudžbine
+    $tab = '';   // all orders
 }
 
 $sort = $_GET['sort'] ?? 'najnovije';
@@ -68,7 +68,7 @@ $page = filter_input(INPUT_GET, 'strana', FILTER_VALIDATE_INT, ['options' => ['m
 $page = is_int($page) ? $page : 1;
 
 try {
-    // 2. brojevi za kartice (otkazane porudžbine se ne računaju u vrednost)
+    // 2nd number for cards (cancelled orders are not counted in value)
     $_output['stats'] = common_fetch_all(
         $_db,
         "SELECT COUNT(*)                                                         AS `total`,
@@ -78,7 +78,7 @@ try {
          FROM `orders`"
     )[0];
 
-    // broj porudžbina po statusu - za brojeve na jezičcima
+    // Number of orders per status - for numbers in tabs
     foreach (common_fetch_all($_db, 'SELECT `status`, COUNT(*) AS `total` FROM `orders` GROUP BY `status`') as $row) {
         $_output['status_counts'][$row['status']] = (int) $row['total'];
     }
@@ -96,13 +96,13 @@ try {
 
     if ($searchText !== '') {
         // pretraga po kupcu, emailu, telefonu i mestu
-        // % i _ imaju posebno značenje u LIKE, pa ispred njih stavljamo \
+        // % and _ have special meaning in the like, so we put ahead of them \
         $like = '%' . addcslashes($searchText, '%_\\') . '%';
         $conditions = 'o.`name_surname` LIKE ? OR u.`email` LIKE ? OR o.`phone_number` LIKE ? OR o.`city_name` LIKE ?';
         $types .= 'ssss';
         array_push($params, $like, $like, $like, $like);
 
-        // "12" ili "#12" - traži se i porudžbina sa tim brojem
+        // "12" or "#12" - is also requested with that number
         if (preg_match('/\A#?(\d{1,9})\z/', $searchText, $match)) {
             $conditions .= ' OR o.`id` = ?';
             $types .= 'i';
@@ -113,7 +113,7 @@ try {
 
     $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
 
-    // 4. ukupan broj za izabrane filtere (za straničenje)
+    // 4. Total number for selected filters (for site)
     $total = (int) common_fetch_all(
         $_db,
         "SELECT COUNT(*) AS `total` FROM `orders` o JOIN `user` u ON u.`id` = o.`user_id` {$whereSql}",
@@ -124,8 +124,8 @@ try {
     $page = min($page, $totalPages);
     $offset = ($page - 1) * $perPage;
 
-    // 5. porudžbine za trenutnu stranicu
-    //    podupit "items" sabira komade po porudžbini (jedan upit umesto upita za svaki red)
+    // 5th Order for Current Page
+    //    Sub-menu "items" collects pieces by order (one query instead of query for each row)
     $_output['orders'] = common_fetch_all(
         $_db,
         "SELECT o.`id`, o.`created_at`, o.`price`, o.`status`, o.`name_surname`, o.`city_name`,
@@ -146,10 +146,10 @@ try {
     $_output['page'] = $page;
     $_output['total_pages'] = $totalPages;
 } catch (mysqli_sql_exception $error) {
-    $_output['app_errors'][] = 'Porudžbine trenutno nije moguće prikazati.';
+    $_output['app_errors'][] = 'The order could not be displayed at the moment.';
 }
 
-// 6. izabrani filteri - za formu, jezičke i linkove straničenja
+// 6. selected filters - for form, language and page links
 $_output['search_text'] = $searchText;
 $_output['tab'] = $tab;
 $_output['sort'] = $sort;

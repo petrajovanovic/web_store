@@ -1,5 +1,5 @@
 <?php
-// kraca funkcija za bezbedan ispis teksta u HTML
+// shortcut function for secure text printing in HTML
 $e = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
  
 $selectedCategories = $_output['selected_categories'] ?? [];
@@ -26,9 +26,9 @@ $searchText = $_output['search_text'] ?? '';
         <h1 class="shop_title"><?= $e($_output['heading']) ?></h1>
  
         <?php if ($searchText !== ''): ?>
-            <!-- sta je korisnik trazio + link da se pretraga ukloni (filteri ostaju) -->
+            <!-- What the user asked + link to remove (filters remain) -->
             <p class="shop_search_info">
-                <span>Rezultati za „<strong><?= $e($searchText) ?></strong>“</span>
+                <span>Results for “<strong><?= $e($searchText) ?></strong>”</span>
                 <a href="<?= $e(products_url(array_diff_key($query, ['q' => true]))) ?>" class="shop_search_clear">Clear search</a>
             </p>
         <?php endif; ?>
@@ -87,7 +87,7 @@ $searchText = $_output['search_text'] ?? '';
                                 <?php foreach ($_output['colors'] as $colorId => $color): ?>
                                     <?php
                                     $isPattern = common_color_is_pattern($color['name']);
-                                    // kod boje iz baze; ako ga nema, koristi se dosadasnja lista boja
+                                    // base colour code; if not present, the current colour list is used
                                     $hex = $color['hex'] ?: common_color_hex($color['name']);
                                     ?>
                                     <label class="filter_color" title="<?= $e($color['name']) ?>">
@@ -103,7 +103,7 @@ $searchText = $_output['search_text'] ?? '';
                         </fieldset>
                     <?php endif; ?>
  
-                    <!-- cena -->
+                    <!-- price -->
                     <fieldset class="filter_group">
                         <legend class="filter_legend">Price (RSD)</legend>
                         <div class="filter_price">
@@ -126,7 +126,7 @@ $searchText = $_output['search_text'] ?? '';
                 </form>
             </aside>
  
-            <!-- PROIZVODI - desna kolona -->
+            <!-- PRODUCTS - Right Column -->
             <div class="shop_content">
  
                 <div class="shop_toolbar">
@@ -136,15 +136,15 @@ $searchText = $_output['search_text'] ?? '';
  
                     <p class="shop_count">
                         <?php if ($total > 0): ?>
-                            Prikazano <?= $from ?>–<?= $to ?> od <?= $total ?> proizvoda
+                            Showing <?= $from ?>–<?= $to ?> of <?= $total ?> products
                         <?php else: ?>
-                            0 proizvoda
+                            0 products
                         <?php endif; ?>
                     </p>
  
                     <label class="shop_sort">
                         <span>Sort by:</span>
-                        <!-- form="filter-form" povezuje ovaj select sa formom za filtere iako nije unutar nje -->
+                        <!-- form="filter-form" connects this select to filter form even though it is not inside -->
                         <select name="sort" form="filter-form">
                             <?php foreach ($_output['sort_options'] as $key => $option): ?>
                                 <option value="<?= $e($key) ?>" <?= ($_output['sort'] ?? 'najnovije') === $key ? 'selected' : '' ?>>
@@ -159,7 +159,7 @@ $searchText = $_output['search_text'] ?? '';
                     <div class="shop_empty">
                         <h2>No products found</h2>
                         <?php if ($searchText !== ''): ?>
-                            <p>Nismo pronašli proizvode za „<?= $e($searchText) ?>“. Proverite da li je reč dobro napisana ili probajte opštiji pojam.</p>
+                            <p>No products found for “<?= $e($searchText) ?>”. Check your spelling or try a broader search.</p>
                         <?php else: ?>
                             <p>No products match the selected filters.</p>
                         <?php endif; ?>
@@ -179,10 +179,10 @@ $searchText = $_output['search_text'] ?? '';
                                     </div>
                                     <div class="product_card_info">
                                         <h3 class="product_card_name"><?= $e($item['name']) ?></h3>
-                                        <p class="product_card_price"><?= number_format((float) $item['price'], 0, ',', '.') ?> RSD</p>
+                                        <p class="product_card_price"><?= number_format((float) $item['price'], 0, '.', ',') ?> RSD</p>
                                     </div>
                                 </a>
-                                <!-- srce - dodaje u omiljeno / uklanja iz omiljenog -->
+                                <!-- heart - add to your favorite / remove from your favorite -->
                                 <?php $favoriteItem = $item; include(DIR_VIEW . 'omiljeno/favorite-button.php'); ?>
                             </article>
                         <?php endforeach; ?>

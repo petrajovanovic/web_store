@@ -1,4 +1,4 @@
-/* Oznake oko stubova i šara čine grafikon čitljivim bez razlikovanja boja. */
+/* The markings around the pillars and the patterns make the chart readable without distinguishing colors. */
 if (typeof Chart !== 'undefined') {
   document.querySelectorAll('.admin_report_chart').forEach((wrapper) => {
     const scroll = wrapper.parentElement;

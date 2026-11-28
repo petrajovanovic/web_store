@@ -1,18 +1,18 @@
 <?php
 
-// Jedna definicija polja koristi se za HTML formu i proveru na serveru.
-// Podaci se odnose samo na dostavu ove porudžbine; ne menjaju korisnički profil.
+// One field definition is used for HTML form and check on the server.
+// The data refer only to the delivery of this order; they do not change the user profile.
 function order_fields()
 {
     return [
-        'first_name' => ['label' => 'Ime', 'max' => 30, 'autocomplete' => 'given-name'],
-        'last_name' => ['label' => 'Prezime', 'max' => 50, 'autocomplete' => 'family-name'],
-        'phone_number' => ['label' => 'Broj telefona', 'max' => 20, 'autocomplete' => 'tel', 'type' => 'tel'],
-        'city_name' => ['label' => 'Grad / mesto', 'max' => 30, 'autocomplete' => 'address-level2'],
-        'postal_code' => ['label' => 'Poštanski broj', 'max' => 5, 'autocomplete' => 'postal-code'],
-        'street_name' => ['label' => 'Ulica', 'max' => 70, 'autocomplete' => 'address-line1'],
-        'street_number' => ['label' => 'Broj', 'max' => 8, 'autocomplete' => 'off'],
-        'note' => ['label' => 'Interfon, sprat i broj stana', 'max' => 250, 'autocomplete' => 'address-line2', 'optional' => true],
+        'first_name' => ['label' => 'First name', 'max' => 30, 'autocomplete' => 'given-name'],
+        'last_name' => ['label' => 'Last name', 'max' => 50, 'autocomplete' => 'family-name'],
+        'phone_number' => ['label' => 'Phone number', 'max' => 20, 'autocomplete' => 'tel', 'type' => 'tel'],
+        'city_name' => ['label' => 'City or town', 'max' => 30, 'autocomplete' => 'address-level2'],
+        'postal_code' => ['label' => 'Postal code', 'max' => 5, 'autocomplete' => 'postal-code'],
+        'street_name' => ['label' => 'Street', 'max' => 70, 'autocomplete' => 'address-line1'],
+        'street_number' => ['label' => 'Number', 'max' => 8, 'autocomplete' => 'off'],
+        'note' => ['label' => 'Intercom, floor, and apartment', 'max' => 250, 'autocomplete' => 'address-line2', 'optional' => true],
     ];
 }
 
@@ -23,25 +23,25 @@ function order_validate($form)
         $value = $form[$key] ?? '';
         if ((empty($settings['optional']) && $value === '')
             || mb_strlen($value, 'UTF-8') > $settings['max']) {
-            $errors[] = $settings['label'] . ' — unesite podatak do ' . $settings['max'] . ' znakova.';
+            $errors[] = $settings['label'] . ' — enter up to ' . $settings['max'] . ' characters.';
         }
     }
     if (!preg_match('/\A[0-9]{5}\z/', $form['postal_code'])) {
-        $errors[] = 'Poštanski broj mora imati pet cifara.';
+        $errors[] = 'The postal code must be five digits.';
     }
     $phone = preg_replace('/[\s()\-]/u', '', $form['phone_number']);
     if (!preg_match('/\A\+?[0-9]{6,15}\z/', $phone)) {
-        $errors[] = 'Unesite ispravan broj telefona (6 do 15 cifara, uz opcioni +).';
+        $errors[] = 'Enter the correct phone number (6 to 15 digits, plus optional).';
     }
     if (($form['payment_method'] ?? '') !== 'cash_on_delivery') {
-        $errors[] = 'Izaberite plaćanje pouzećem u gotovini.';
+        $errors[] = 'Select cash on delivery.';
     }
     return $errors;
 }
 
-// I prikaz i potvrda čitaju istu korpu, izabranu istim pravilom kao modul korpa.
-// Pri potvrdi FOR UPDATE zaključava redove do završetka transakcije:
-// drugi kupac ne može istovremeno da potroši iste preostale komade.
+// Both the display and the confirmation read the same basket, chosen by the same rule as the basket module.
+// On the confirmation of FOR UPDATE, the lines shall be locked until the transaction is completed:
+// The other buyer cannot spend the same remaining pieces at the same time.
 function order_cart($db, $userId, $lock = false)
 {
     $carts = common_fetch_all($db,
@@ -68,8 +68,8 @@ function order_cart($db, $userId, $lock = false)
     return ['id' => (int) $carts[0]['id'], 'items' => $items, 'total' => $total];
 }
 
-// Potpis povezuje potvrdu sa cenama i količinama koje je kupac video.
-// Ako se korpa ili cena promene u drugoj kartici, tražimo novi pregled pre kupovine.
+// The signature links the certificate to the prices and quantities that the customer has seen.
+// If the basket or price changes in the other card, we're looking for a new pre-purchase review.
 function order_cart_signature($cart, $token)
 {
     $snapshot = [$cart['id']];
@@ -82,21 +82,21 @@ function order_cart_signature($cart, $token)
 function order_cart_errors($cart)
 {
     if (!$cart['items']) {
-        return ['Korpa je prazna. Dodajte proizvode pre poručivanja.'];
+        return ['Your cart is empty. Add items before checking out.'];
     }
     $errors = [];
     foreach ($cart['items'] as $item) {
         if ((int) $item['is_active'] !== 1) {
-            $errors[] = $item['name'] . ' više nije dostupan. Uklonite ga iz korpe.';
+            $errors[] = $item['name'] . ' is no longer available. Remove it from your cart.';
         } elseif ((int) $item['quantity'] < 1 || (int) $item['quantity'] > 10
             || (int) $item['quantity'] > (int) $item['in_stock']) {
-            $errors[] = $item['name'] . ' (' . $item['size_name'] . ') — nema tražene količine na lageru. Izmenite korpu.';
+            $errors[] = $item['name'] . ' (' . $item['size_name'] . ') — there is insufficient stock for this size. Update your cart.';
         }
     }
     return $errors;
 }
 
-// Cena se čuva kao DECIMAL string, bez računanja novca decimalnim float brojevima.
+// The price is stored as a DECIMAL string, without counting the money by decimal float numbers.
 function order_decimal($cents)
 {
     return intdiv($cents, 100) . '.' . str_pad((string) ($cents % 100), 2, '0', STR_PAD_LEFT);
@@ -109,8 +109,8 @@ function order_existing($db, $userId, $key)
     return $rows ? (int) $rows[0]['id'] : null;
 }
 
-// Jedino ova funkcija upisuje porudžbinu. Sve promene pripadaju istoj transakciji.
-// Izuzetak poništava i adresu i porudžbinu i lager, a korpa ostaje sačuvana.
+// Only this function writes the order. All changes belong to the same transaction.
+// The exception cancels both the address and order and the lager, and the basket remains preserved.
 function order_place($db, $userId, $form, $key, $signature, $token)
 {
     $errors = order_validate($form);
@@ -119,12 +119,12 @@ function order_place($db, $userId, $form, $key, $signature, $token)
     }
     mysqli_begin_transaction($db);
     try {
-        // Isto zaključavanje koristi dodavanje/izmena korpe ovog korisnika.
+        // The same lock uses adding/ modifying the basket of this user.
         $users = common_fetch_all($db, 'SELECT `id` FROM `user` WHERE `id` = ? FOR UPDATE', 'i', [$userId]);
         if (!$users) {
-            throw new RuntimeException('Korisnički nalog više nije dostupan. Prijavite se ponovo.');
+            throw new RuntimeException('The user account is no longer available. Please log in again.');
         }
-        // Ponovljeni klik vraća već sačuvanu porudžbinu, bez novog skidanja lagera.
+        // Repeat click returns the already saved order, without downloading the lager again.
         $existing = order_existing($db, $userId, $key);
         if ($existing !== null) {
             mysqli_commit($db);
@@ -136,19 +136,19 @@ function order_place($db, $userId, $form, $key, $signature, $token)
             throw new RuntimeException(implode(' ', $errors));
         }
         if (!hash_equals(order_cart_signature($cart, $token), $signature)) {
-            throw new RuntimeException('Korpa ili cene su promenjene. Proverite novi pregled i ponovo potvrdite porudžbinu.');
+            throw new RuntimeException('The basket or prices have changed. Please check your new view and confirm the order again.');
         }
         if ($cart['total'] > 9999999999) {
-            throw new RuntimeException('Ukupan iznos porudžbine prelazi dozvoljeno ograničenje. Smanjite količinu.');
+            throw new RuntimeException('The total amount of the order exceeds the limit allowed. Reduce the amount.');
         }
 
-        // Postojeće mesto koristimo ponovo; novo mesto se dodaje bez dupliranja.
+        // We use the existing place again; a new place is added without doubling.
         common_execute($db,
             'INSERT INTO `city` (`name`, `postal_code`) VALUES (?, ?)
              ON DUPLICATE KEY UPDATE `id` = LAST_INSERT_ID(`id`)',
             'ss', [$form['city_name'], $form['postal_code']]);
         $cityId = (int) mysqli_insert_id($db);
-        // Poseban red adrese: promena ove dostave ne menja adresu sa profila.
+        // Special address line: Changing this delivery does not change the address from the profile.
         common_execute($db, 'INSERT INTO `adress` (`street_name`, `number`, `city_id`) VALUES (?, ?, ?)',
             'ssi', [$form['street_name'], $form['street_number'], $cityId]);
         $addressId = (int) mysqli_insert_id($db);
@@ -171,12 +171,12 @@ function order_place($db, $userId, $form, $key, $signature, $token)
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?)', 'iiisssss',
                 [$orderId, (int) $item['item_size_id'], (int) $item['quantity'],
                  order_decimal((int) $item['unit_cents']), $item['name'], $item['size_name'], $item['color_name'], $item['photo']]);
-            // Dodatni uslov štiti lager i na nivou samog UPDATE upita.
+            // The additional condition protects the lager and at the UPDATE level itself.
             $updated = common_execute($db,
                 'UPDATE `item_size` SET `in_stock` = `in_stock` - ? WHERE `id` = ? AND `in_stock` >= ?',
                 'iii', [(int) $item['quantity'], (int) $item['item_size_id'], (int) $item['quantity']]);
             if ($updated !== 1) {
-                throw new RuntimeException('Stanje na lageru je promenjeno. Proverite korpu i pokušajte ponovo.');
+                throw new RuntimeException('Stock has changed. Check your cart and try again.');
             }
         }
         common_execute($db, 'DELETE FROM `cart_has_items` WHERE `cart_id` = ?', 'i', [$cart['id']]);

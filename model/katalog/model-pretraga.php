@@ -1,9 +1,9 @@
 <?php
-// Brza pretraga za padajuci meni u headeru (?modul=pretraga&q=hal).
-// Ovaj modul NE prikazuje stranicu, vec vraca JSON koji cita public/js/search.js
+// Quick search for dropdown menu in header (?module=search&q=hal).
+// This module does NOT display a page, but returns a JSON which reads public/js/search.js
 // i zavrsava rad pre nego sto index.php iscrta header i footer.
  
-$maxResults = 6; // koliko proizvoda se prikazuje u padajucem meniju
+$maxResults = 6; // how many products are displayed in a drop down menu
  
 $searchText = common_search_text($_GET['q'] ?? '');
  
@@ -11,7 +11,7 @@ $response = [
     'query' => $searchText,
     'total' => 0,
     'items' => [],
-    // link "Prikaži sve rezultate" vodi na stranicu sa filterima
+    // link "Show all results" leads to filter pages
     'all_url' => FILE_INDEX . '?' . http_build_query(['modul' => 'proizvodi', 'q' => $searchText]),
 ];
  
@@ -38,22 +38,22 @@ if (mb_strlen($searchText, 'UTF-8') >= 2) {
             $params
         );
  
-        // saljemo samo ono sto je potrebno za prikaz, sa gotovim linkovima i cenom
+        // send only what is needed to display, with finished links and price
         foreach ($rows as $row) {
             $response['items'][] = [
                 'name' => $row['name'],
                 'category' => $row['category_name'],
-                'price' => number_format((float) $row['price'], 0, ',', '.') . ' RSD',
+                'price' => number_format((float) $row['price'], 0, '.', ',') . ' RSD',
                 'image' => DIR_PUBLIC_PRODUCTS . $row['photo'],
                 'url' => FILE_INDEX . '?modul=proizvod&id=' . (int) $row['id'],
             ];
         }
     } catch (mysqli_sql_exception $error) {
         http_response_code(500);
-        $response['error'] = 'Pretraga trenutno nije dostupna.';
+        $response['error'] = 'The search is currently unavailable.';
     }
 }
  
 header('Content-Type: application/json; charset=utf-8');
 echo json_encode($response, JSON_UNESCAPED_UNICODE);
-common_exit(); // ne prikazujemo header, footer ni view
+common_exit(); // not showing header, footer no view

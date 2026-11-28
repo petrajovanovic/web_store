@@ -30,7 +30,7 @@ $end = $parseDate($to);
 if ($start === null || $end === null || $start > $end || $end > $today
     || $start < new DateTimeImmutable('1000-01-01')
     || $end >= $start->modify('+1 year')) {
-    $_output['app_errors'][] = 'Unesite ispravan period do godinu dana, sa završnim datumom najkasnije danas.';
+    $_output['app_errors'][] = 'Enter the correct period up to a year, with the end date no later than today.';
     return;
 }
 
@@ -58,7 +58,7 @@ try {
          GROUP BY i.id ORDER BY pieces DESC, name, i.id LIMIT 8",
         'ss', $range);
 } catch (mysqli_sql_exception $error) {
-    $_output['app_errors'][] = 'Podaci za izveštaje trenutno nisu dostupni.';
+    $_output['app_errors'][] = 'No report data are available at the moment.';
     return;
 }
 
@@ -84,10 +84,10 @@ foreach (admin_order_statuses() as $status => $info) {
 $_output['report'] = [
     'summary' => [$orderCount, $deliveredCount, $amount / 100],
     'charts' => [
-        ['title' => 'Broj porudžbina po mesecima', 'label' => 'Mesec', 'unit' => 'Porudžbine', 'rows' => $orders],
-        ['title' => 'Vrednost isporučenih porudžbina po mesecima', 'label' => 'Mesec', 'unit' => 'RSD', 'rows' => $amounts],
-        ['title' => 'Porudžbine po statusu', 'label' => 'Status', 'unit' => 'Porudžbine', 'rows' => $statuses],
-        ['title' => 'Najprodavaniji proizvodi', 'label' => 'Proizvod', 'unit' => 'Komadi',
+        ['title' => 'Number of orders per month', 'label' => 'Month', 'unit' => 'Orders', 'rows' => $orders],
+        ['title' => 'The value of the orders delivered per month', 'label' => 'Month', 'unit' => 'RSD', 'rows' => $amounts],
+        ['title' => 'Orders by status', 'label' => 'Status', 'unit' => 'Orders', 'rows' => $statuses],
+        ['title' => 'The most sold products', 'label' => 'Product', 'unit' => 'Items',
             'rows' => array_map(static fn ($row) => [$row['name'], $row['pieces']], $topProducts)],
     ],
 ];

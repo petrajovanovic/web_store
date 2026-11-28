@@ -1,10 +1,10 @@
 <?php
-// SRCE NA KARTICI PROIZVODA - mala forma koja dodaje proizvod u omiljeno ili ga uklanja.
-// Uključuje se u view-proizvodi.php, view-home.php i view-proizvod.php (slični proizvodi):
-//     $favoriteItem = $item;   // red proizvoda iz baze (treba nam id i name)
+// HEART ON THE PRODUCT card - a small form that adds or removes the product.
+// It is included in view-products.php, view-home.php and view-product.php (similar products):
+//     $avouriteItem = $time; // order of products from the base (we need id and name)
 //     include(DIR_VIEW . 'omiljeno/favorite-button.php');
-// Popunjeno srce = proizvod je već u omiljenom ($_output['favorite_ids'] pravi model, functions_favorites.php).
-// public/js/favorites.js šalje formu bez ponovnog učitavanja stranice; bez JavaScript-a forma radi obično.
+// Filled heart = product is already in favorite ($_output['favorite_ids'] real model, function_favorites.php).
+// public/js/favorites.js sends the form without reloading the page; without JavaScript form normally works.
 
 $favoriteId = (int) $favoriteItem['id'];
 $favoriteName = htmlspecialchars($favoriteItem['name'], ENT_QUOTES, 'UTF-8');

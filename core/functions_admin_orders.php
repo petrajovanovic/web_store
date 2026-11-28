@@ -1,23 +1,23 @@
 <?php
-// Admin - porudžbine: statusi i pomoćne funkcije za listu, detalje i Pregled.
-// Statusi se u bazi čuvaju kao tehnički nazivi (received, processing...), isti kao u
-// "Moje porudžbine" (view-moje-porudzbine.php), pa kupac odmah vidi status koji admin postavi.
+// Admin - Orders: status and auxiliary functions for list, details and View.
+// Statuses are stored in the database as technical names (received, processing...), the same as in
+// "My orders" (view-my-referbine.php), so the customer immediately sees the status that admin sets.
 
-// Naziv statusa za prikaz i CSS klasa oznake (boja) - redosled je redosled kojim porudžbina prolazi.
+// Name of the display status and CSS class of the label (colour) - order is the order by which the order passes.
 function admin_order_statuses()
 {
     return [
-        'received'   => ['label' => 'Primljena',  'class' => 'is-received'],
-        'processing' => ['label' => 'U pripremi', 'class' => 'is-processing'],
-        'shipped'    => ['label' => 'Poslata',    'class' => 'is-shipped'],
-        'delivered'  => ['label' => 'Isporučena', 'class' => 'is-delivered'],
-        'cancelled'  => ['label' => 'Otkazana',   'class' => 'is-cancelled'],
+        'received'   => ['label' => 'Received',  'class' => 'is-received'],
+        'processing' => ['label' => 'Processing', 'class' => 'is-processing'],
+        'shipped'    => ['label' => 'Shipped',    'class' => 'is-shipped'],
+        'delivered'  => ['label' => 'Delivered', 'class' => 'is-delivered'],
+        'cancelled'  => ['label' => 'Cancelled',   'class' => 'is-cancelled'],
     ];
 }
 
-// U koji status porudžbina sme da pređe iz trenutnog.
-// Isporučena i otkazana porudžbina su završene - njihov status se više ne menja.
-// Otkazati se može samo dok paket nije poslat.
+// Which order status should be transferred from the current one.
+// The delivery and cancellation of the order has been completed - their status has no longer changed.
+// Cancel can only be cancelled until the package has been sent.
 function admin_order_next_statuses($status)
 {
     $next = [
@@ -30,22 +30,22 @@ function admin_order_next_statuses($status)
     return $next[$status] ?? [];
 }
 
-// Tekst na dugmetu za prelazak u novi status.
+// The text on the switch button to the new status.
 function admin_order_action_label($status)
 {
     $labels = [
         'processing' => 'Prebaci u pripremu',
-        'shipped'    => 'Označi kao poslatu',
-        'delivered'  => 'Označi kao isporučenu',
-        'cancelled'  => 'Otkaži porudžbinu',
+        'shipped'    => 'Mark as shipped',
+        'delivered'  => 'Mark as delivered',
+        'cancelled'  => 'Cancel order',
     ];
     return $labels[$status] ?? $status;
 }
 
-// Iznos za prikaz: 20800.00 -> "20.800 RSD", a 7200.50 -> "7.200,50 RSD" (decimale samo kad postoje).
+// The amount to be displayed is: 20800.00 -> "20,800 RSD", and 7200.50 -> "7,200.50 RSD" (decimal only when there are).
 function admin_order_money($amount)
 {
     $amount = (float) $amount;
     $decimals = fmod($amount, 1.0) == 0.0 ? 0 : 2;
-    return number_format($amount, $decimals, ',', '.') . ' RSD';
+    return number_format($amount, $decimals, '.', ',') . ' RSD';
 }

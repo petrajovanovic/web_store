@@ -1,19 +1,19 @@
 <?php
 
-// Promena korpe dozvoljena je prijavljenom korisniku.
+// The trash change is allowed by the registered user.
 if (!isset($_SESSION['user_id'])) {
     common_redirect(FILE_INDEX . '?modul=login');
 }
 
-// Izmene prihvatamo samo kroz POST formu.
+// We only accept the changes through POST form.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     common_redirect(FILE_INDEX . '?modul=korpa');
 }
 
 $userId = (int) $_SESSION['user_id'];
 
-// cart_item_id je ID reda iz cart_has_items.
-// Tako znamo tačno koju stavku i veličinu menjamo.
+// cart_item_id is a row ID from cart_has_items.
+// So we know exactly what item and size we're changing.
 $cartItemId = filter_input(
     INPUT_POST,
     'cart_item_id',
@@ -21,31 +21,31 @@ $cartItemId = filter_input(
     ['options' => ['min_range' => 1]]
 );
 
-// Kliknuto dugme određuje koju radnju izvršavamo.
+// The button you clicked determines which action you are running.
 $action = common_post_text('action');
 
 $token = common_post_text('cart_token');
 $sessionToken = $_SESSION['cart_token'] ?? '';
 
-// Proveravamo token iz forme.
+// We're checking the mold flow.
 if ($sessionToken === '' || !hash_equals($sessionToken, $token)) {
-    $_SESSION['cart_error'] = 'Zahtev nije važeći. Osvežite korpu.';
+    $_SESSION['cart_error'] = 'Request not valid. Please refresh the basket.';
     common_redirect(FILE_INDEX . '?modul=korpa');
 }
 
-// Prihvatamo samo poznate radnje i pozitivan ID stavke.
+// We only accept known actions and positive item ID.
 if (!is_int($cartItemId)
     || !in_array($action, ['increase', 'decrease', 'remove'], true)) {
-    $_SESSION['cart_error'] = 'Neispravan zahtev za izmenu korpe.';
+    $_SESSION['cart_error'] = 'Invalid cart item.';
     common_redirect(FILE_INDEX . '?modul=korpa');
 }
 
 try {
-    // Promenu stavke i ukupne cene izvršavamo zajedno.
+    // Change of items and total prices we execute together.
     mysqli_begin_transaction($_db);
 
-    // Isto zaključavanje koristi modul za dodavanje.
-    // Istovremene izmene korpe istog korisnika izvršavaju se redom.
+    // The same lock uses the add module.
+    // At the same time, the same user's basket changes are carried out in order.
     $users = common_fetch_all(
         $_db,
         'SELECT `id` FROM `user` WHERE `id` = ? FOR UPDATE',
@@ -59,8 +59,8 @@ try {
         common_redirect(FILE_INDEX . '?modul=login');
     }
 
-    // Čitamo količinu i lager.
-    // Uslov c.user_id sprečava menjanje tuđe stavke kroz poslati ID.
+    // We read the quantity and the lager.
+    // The c.user_id condition prevents changing other items through send IDs.
     $rows = common_fetch_all(
         $_db,
         'SELECT ci.`id`, ci.`cart_id`, ci.`quantity`, s.`in_stock`, i.`is_active`
@@ -75,14 +75,14 @@ try {
     );
 
     if (empty($rows)) {
-        throw new RuntimeException('Stavka više nije dostupna u tvojoj korpi.');
+        throw new RuntimeException('The item is no longer available in your basket.');
     }
 
     $item = $rows[0];
     $cartId = (int) $item['cart_id'];
 
     if ($action === 'remove') {
-        // Brišemo samo izabranu stavku iz korpe.
+        // We only delete the selected item from the trash.
         common_execute(
             $_db,
             'DELETE FROM `cart_has_items` WHERE `id` = ?',
@@ -94,21 +94,21 @@ try {
         $change = $action === 'increase' ? 1 : -1;
         $newQuantity = (int) $item['quantity'] + $change;
 
-        // Količina ostaje između 1 i 10.
-        // Za uklanjanje poslednjeg komada koristi se dugme Izbriši.
+        // The quantity stays between 1 and 10.
+        // The Delete button is used to remove the last piece.
         if ($newQuantity < 1 || $newQuantity > 10) {
-            throw new RuntimeException('Količina mora biti od 1 do 10.');
+            throw new RuntimeException('The amount must be from 1 to 10.');
         }
 
-        // Proizvod koji je admin uklonio iz prodavnice moze samo da se smanji ili izbrise.
+        // The product removed from the store by the admin may only be reduced or deleted.
         if ($action === 'increase' && (int) $item['is_active'] !== 1) {
-            throw new RuntimeException('Ovaj proizvod više nije dostupan.');
+            throw new RuntimeException('This product is no longer available.');
         }
 
-        // Povećanje dozvoljavamo samo do trenutnog stanja na lageru.
-        // Smanjivanje ostaje dostupno ako se lager u međuvremenu smanjio.
+        // The increase is only allowed until the current condition in the lager.
+        // The reduction remains available if the lager has decreased in the meantime.
         if ($action === 'increase' && $newQuantity > (int) $item['in_stock']) {
-            throw new RuntimeException('Nema dovoljno komada ove veličine na lageru.');
+            throw new RuntimeException('There is insufficient stock for this size.');
         }
 
         common_execute(
@@ -119,22 +119,22 @@ try {
         );
     }
 
-    // Posle bilo koje uspešne radnje ponovo računamo cenu korpe.
+    // After any successful action, we're recalculating the basket price.
     common_cart_recalculate($_db, $cartId);
 
     mysqli_commit($_db);
 
     $_SESSION['cart_message'] = $action === 'remove'
-        ? 'Proizvod je uklonjen iz korpe.'
-        : 'Količina je promenjena.';
+        ? 'The product has been removed from the basket.'
+        : 'The amount has been changed.';
 } catch (mysqli_sql_exception $error) {
     mysqli_rollback($_db);
-    $_SESSION['cart_error'] = 'Korpa trenutno nije izmenjena. Pokušajte ponovo.';
+    $_SESSION['cart_error'] = 'Your cart could not be updated. Try again.';
 } catch (RuntimeException $error) {
     mysqli_rollback($_db);
     $_SESSION['cart_error'] = $error->getMessage();
 }
 
-// Vraćamo se na prikaz.
-// Osvežavanje stranice tada ne ponavlja poslednji POST zahtev.
+// We're going back to the show.
+// Refreshing the site then does not repeat the latest POST request.
 common_redirect(FILE_INDEX . '?modul=korpa');

@@ -1,10 +1,10 @@
 <?php
-// KORACI KUPOVINE: Korpa -> Podaci za dostavu -> Potvrda
-// Uključuje se u view-korpa.php i view-porucivanje.php:
-//     $checkoutStep = 1;   // 1 = korpa, 2 = podaci za dostavu, 3 = porudžbina je poslata (svi koraci završeni)
+// STEP OF BUY: basket -> Delivery data -> Confirmation
+// It is included in the view-corpa.php and view-reporting.php:
+//     $checkoutStep = 1; // 1 = basket, 2 = delivery data, 3 = order sent (all steps completed)
 //     include(DIR_VIEW . 'korpa/checkout-steps.php');
 
-$checkoutLabels = [1 => 'Korpa', 2 => 'Podaci za dostavu', 3 => 'Potvrda'];
+$checkoutLabels = [1 => 'Cart', 2 => 'Cannot initialise Evolution\'s mail component.', 3 => 'Confirmation'];
 $progressSteps = [];
 
 foreach ($checkoutLabels as $number => $label) {
@@ -19,11 +19,11 @@ foreach ($checkoutLabels as $number => $label) {
     $progressSteps[] = [
         'label' => $label,
         'state' => $state,
-        // dok porudžbina nije poslata, može se vratiti u korpu klikom na prvi korak
+        // When the order is not sent, it can be returned to the basket by clicking on the first step
         'url' => ($number === 1 && $checkoutStep === 2) ? FILE_INDEX . '?modul=korpa' : '',
     ];
 }
 
-$progressLabel = 'Koraci kupovine';
+$progressLabel = 'Checkout steps';
 $progressCompact = false;
 include(DIR_VIEW . 'zajednicko/progress-steps.php');

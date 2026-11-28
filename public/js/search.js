@@ -1,8 +1,8 @@
 // Pretraga u headeru:
-// - dok korisnik kuca (od 2 slova), u padajucem meniju se prikazuju proizvodi
-// - strelice gore/dole biraju proizvod, Enter ga otvara
-// - Enter bez izbora (ili "Prikaži sve rezultate") vodi na stranicu sa filterima
-// - Escape ili klik van pretrage zatvara meni
+// - while the user knocks (from 2 letters), the drop down menu shows products
+// - arrows up/down select the product, Enter it opens
+// - Enter without a choice (or "Show all results") leads to the filter page
+// Escape or click outside the search closes the menu
  
 (function () {
   const form = document.querySelector('.header_search_form');
@@ -12,14 +12,14 @@
  
   const input = form.querySelector('.header_search');
   const panel = document.getElementById('search-results');
-  const MIN_LENGTH = 2;    // od koliko slova pocinje pretraga
-  const DELAY = 250;       // ceka 250 ms posle poslednjeg slova, da ne saljemo zahtev za svako slovo
+  const MIN_LENGTH = 2;    // from how many letters the search starts
+  const DELAY = 250;       // Waits for 250 ms after the last letter, not to send a request for every letter.
  
   let timer = null;
-  let controller = null;   // za prekid prethodnog zahteva ako korisnik nastavi da kuca
-  let activeIndex = -1;    // koji proizvod je izabran strelicama
+  let controller = null;   // to cancel the previous request if the user continues to type
+  let activeIndex = -1;    // which product was selected by arrow
  
-  // adresa za JSON: index.php?modul=pretraga&q=...
+  // JSON address: index.php?module=search&q=...
   function searchUrl(query) {
     const url = new URL(form.getAttribute('action'), window.location.href);
     url.searchParams.set('modul', 'pretraga');
@@ -42,7 +42,7 @@
     setActive(-1);
   }
  
-  // oznacava proizvod izabran strelicama
+  // marks the product selected by arrows
   function setActive(index) {
     const options = getOptions();
     options.forEach((option, i) => {
@@ -60,7 +60,7 @@
     }
   }
  
-  // tekst sa podebljanim delom koji se poklapa sa pretragom (pravi se bez innerHTML - bezbedno)
+  // text with an expanded part matching a search (make without insideHTML - secure)
   function highlight(text, query) {
     const fragment = document.createDocumentFragment();
     const start = text.toLocaleLowerCase('sr').indexOf(query.toLocaleLowerCase('sr'));
@@ -86,7 +86,7 @@
  
   function render(data) {
     if (!data.items.length) {
-      showMessage(`Nema rezultata za „${data.query}“`);
+      showMessage(`No results for "${data.query}"`);
       return;
     }
  
@@ -136,8 +136,8 @@
     all.className = 'search_all';
     all.href = data.all_url;
     all.textContent = data.total > data.items.length
-      ? `Prikaži sve rezultate (${data.total})`
-      : 'Prikaži na stranici sa filterima';
+      ? `See all results (${data.total})`
+      : 'See results with filters';
  
     panel.replaceChildren(list, all);
     activeIndex = -1;
@@ -158,20 +158,20 @@
       });
       const data = await response.json();
  
-      // ako je korisnik u medjuvremenu promenio tekst, ovaj odgovor vise ne vazi
+      // If the user has changed the text in the meantime, this answer is no longer valid
       if (input.value.trim() !== query) {
         return;
       }
  
       if (!response.ok || data.error) {
-        showMessage(data.error || 'Pretraga trenutno nije dostupna.');
+        showMessage(data.error || 'The search is currently unavailable.');
         return;
       }
  
       render(data);
     } catch (error) {
       if (error.name !== 'AbortError') {
-        showMessage('Pretraga trenutno nije dostupna.');
+        showMessage('The search is currently unavailable.');
       }
     } finally {
       panel.classList.remove('is-loading');
@@ -194,7 +194,7 @@
     timer = setTimeout(() => search(query), DELAY);
   });
  
-  // kad se vrati u polje, ponovo prikazi poslednje rezultate
+  // When returned to the field, re-show last results
   input.addEventListener('focus', () => {
     if (input.value.trim().length >= MIN_LENGTH && panel.childElementCount > 0) {
       openPanel();

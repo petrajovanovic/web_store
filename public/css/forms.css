@@ -1,6 +1,6 @@
 /* ===========================
-   RASPORED STRANICE – footer uvek na dnu
-   (važi za ceo sajt; ako si ovo već dodala u styleguide.css, obriši odavde)
+   PAGE layout – footer always at the bottom
+   If you've already added this to styleguide.css, delete it from here.
    =========================== */
 body {
   min-height: 100vh;
@@ -12,18 +12,18 @@ main {
   flex: 1;
 }
 
-/* na stranici sa formom main postaje flex, da bi forma mogla tačno na sredinu */
+/* on the main page becomes a flex, so that the form can be right in the middle */
 main:has(> .auth) {
   display: flex;
 }
 
 /* ===========================
-   LOGIN / REGISTRACIJA – boje
-   (promenljive vezane za .auth da se ne sudaraju sa ostatkom sajta)
+   LOGIN / REGISTRATION – Colours
+   (changeable related to .aut not to collide with the rest of the site)
    =========================== */
 .auth {
   --auth-card: #ffffff;
-  --auth-button: #4a3728;            /* ista braon kao footer */
+  --auth-button: #4a3728;            /* Same brown as footer */
   --auth-button-hover: #3d2b1f;
   --auth-input-border: #d9d2cd;
   --auth-input-hover: #bfb3aa;
@@ -32,14 +32,14 @@ main:has(> .auth) {
 
   flex: 1;
   display: flex;
-  align-items: center;               /* vertikalno na sredinu */
-  justify-content: center;           /* horizontalno na sredinu */
+  align-items: center;               /* vertically in the middle */
+  justify-content: center;           /* Horizontal in Centre */
   padding: clamp(32px, 6vh, 72px) 16px;
   background-color: var(--color-background);
 }
 
 /* ===========================
-   KARTICA SA FORMOM
+   FORM card
    =========================== */
 .auth_box {
   width: 100%;
@@ -59,7 +59,7 @@ main:has(> .auth) {
   color: var(--color-text);
 }
 
-/* tanka linija ispod naslova */
+/* a thin line below the title */
 .auth_title::after {
   content: "";
   display: block;
@@ -96,7 +96,7 @@ main:has(> .auth) {
   width: 100%;
   padding: 13px 14px;
   font-family: inherit;
-  font-size: 16px;                   /* 16px da iPhone ne zumira stranicu kad se klikne u polje */
+  font-size: 16px;                   /* 16px that iPhone does not zoom in when clicked into a box */
   color: var(--color-text);
   background-color: #fff;
   border: 1px solid var(--auth-input-border);
@@ -114,7 +114,7 @@ main:has(> .auth) {
   box-shadow: 0 0 0 3px rgba(61, 43, 31, 0.08);
 }
 
-/* crven okvir tek kad korisnik unese nešto pogrešno, ne odmah na praznom polju */
+/* red frame only when the user enters something wrong, not immediately on an empty slot */
 .form_group input:user-invalid {
   border-color: var(--auth-error);
 }
@@ -150,14 +150,14 @@ main:has(> .auth) {
   outline-offset: 3px;
 }
 
-/* u formi dugme ide preko cele širine */
+/* in the form of a button goes over the entire width */
 .auth_form .btn {
   width: 100%;
   margin-top: 8px;
 }
 
 /* ===========================
-   LINK ZA PREBACIVANJE (Nemate nalog? / Već imate nalog?)
+   LINE FOR TRANSLATION (Do you have a warrant? / You already have a warrant?)
    =========================== */
 .auth_switch {
   margin: 28px 0 0;
@@ -181,7 +181,7 @@ main:has(> .auth) {
 }
 
 /* ===========================
-   PORUKA O GREŠCI (za kasnije, kad dođe baza)
+   ERROR REPORT (for later when the base comes)
    =========================== */
 .auth_error {
   margin: 0 0 20px;
@@ -193,11 +193,11 @@ main:has(> .auth) {
 }
 
 /* ===========================
-   TELEFON (ispod 560px)
+   Telephone (below 560px)
    =========================== */
 @media (max-width: 560px) {
   .auth {
-    align-items: flex-start;         /* na telefonu forma ide gore, ne na sredinu */
+    align-items: flex-start;         /* On the phone form goes up, not in the middle */
     padding: 24px 16px 40px;
   }
 

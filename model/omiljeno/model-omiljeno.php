@@ -1,6 +1,6 @@
 <?php
-// Stranica Omiljeno (?modul=omiljeno): proizvodi koje je kupac sačuvao klikom na srce.
-// Odavde proizvod može da se ukloni (kanta) ili da se doda u korpu (izbor veličine + "Dodaj u korpu").
+// Page Favorite (?module=best): products that the customer has preserved by clicking on the heart.
+// From here the product can be removed (kanta) or added to the basket (select size + "Add to basket").
 
 // omiljeno imaju samo prijavljeni korisnici
 if (!isset($_SESSION['user_id'])) {
@@ -15,13 +15,13 @@ $_output['page_title'] = 'Favorites';
 $_output['template_name'] = DIR_VIEW . 'omiljeno/view-omiljeno.php';
 $_output['favorites'] = [];
 
-// tokeni za forme na ovoj stranici: kanta (omiljeno) i "Dodaj u korpu" (isti token kao na stranici proizvoda)
+// Form tokens on this page: bucket (best) and "Add to basket" (the same tokens as on the product page)
 favorites_token();
 $_SESSION['cart_token'] ??= bin2hex(random_bytes(32));
 
 try {
-    // 1. proizvodi iz liste omiljenih, od poslednje dodatog
-    //    i sakriveni proizvodi (is_active = 0) ostaju u listi, ali se prikazuju kao nedostupni
+    // 1. products from the list of favorites, from the last added
+    //    and hidden products (is_active = 0) remain in the list, but are shown as unavailable
     $items = common_fetch_all(
         $_db,
         'SELECT i.`id`, i.`name`, i.`price`, i.`photo`, i.`is_active`,
@@ -37,7 +37,7 @@ try {
     );
 
     if ($items) {
-        // 2. veličine i stanje za sve te proizvode odjednom (IN (?, ?, ?) - po jedan ? za svaki proizvod)
+        // 2. size and condition for all these products at once (IN, ?, ?) - one for each product)
         $ids = array_map(fn($item) => (int) $item['id'], $items);
         $placeholders = implode(', ', array_fill(0, count($ids), '?'));
 
@@ -52,7 +52,7 @@ try {
             $ids
         );
 
-        // veličine grupišemo po proizvodu: [id proizvoda => [veličine]]
+        // group sizes by product: [product ID => [sizes]]
         $sizesByItem = [];
         foreach ($sizes as $size) {
             $sizesByItem[(int) $size['item_id']][] = $size;
@@ -66,10 +66,10 @@ try {
         }
     }
 } catch (mysqli_sql_exception $error) {
-    $_output['app_errors'][] = 'Omiljene proizvode trenutno nije moguće prikazati. Pokušajte ponovo.';
+    $_output['app_errors'][] = 'Unable to show favorites for the moment. Try again.';
 }
 
-// 3. poruke posle uklanjanja ili dodavanja u korpu (prikazuju se samo jednom)
+// 3rd messages after removal or addition to the basket (only shown once)
 $_output['favorites_message'] = $_SESSION['favorites_message'] ?? '';
 $_output['favorites_error'] = $_SESSION['favorites_error'] ?? '';
 $_output['cart_message'] = $_SESSION['cart_message'] ?? '';

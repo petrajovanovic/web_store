@@ -1,20 +1,20 @@
 <?php
 
 // Funkciju koristimo pri ispisu tekstova u HTML.
-// htmlspecialchars sprečava da se sadržaj podatka tumači kao HTML.
+// htmlspecialchars prevents data content from being interpreted as HTML.
 $e = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 
-// Funkcija prima cenu u parama i pretvara je u dinare za prikaz.
-// Deljenje sa 100 vraća iznos u dinarima.
-// number_format prikazuje dve decimale, decimalni zarez i tačku za hiljade.
-$money = fn($cents) => number_format($cents / 100, 2, ',', '.') . ' RSD';
+// The function receives a price in money and turns it into dinars.
+// Divide by 100 returns the amount in dinars.
+// number_format shows two decimal places, a decimal point and a point for thousands.
+$money = fn($cents) => number_format($cents / 100, 2, '.', ',') . ' RSD';
 ?>
 
 <section class="cart_page">
     <div class="cart_container">
         <h1>My cart</h1>
 
-        <!-- Koraci kupovine (view/checkout-steps.php): korpa je prvi korak. -->
+        <!-- Steps of purchase (view/checkout-steps.php): basket is the first step. -->
         <?php if (empty($_output['app_errors']) && !empty($_output['cart_items'])): ?>
             <?php $checkoutStep = 1; include DIR_VIEW . 'korpa/checkout-steps.php'; ?>
         <?php endif; ?>
@@ -28,7 +28,7 @@ $money = fn($cents) => number_format($cents / 100, 2, ',', '.') . ' RSD';
             </p>
         <?php endif; ?>        
 
-        <!-- Prvo proveravamo da li je modul prijavio grešku. -->
+        <!-- First, we're checking to see if the module has reported an error. -->
         <?php if (!empty($_output['app_errors'])): ?>
             <ul role="alert">
                 <?php foreach ($_output['app_errors'] as $error): ?>
@@ -36,19 +36,19 @@ $money = fn($cents) => number_format($cents / 100, 2, ',', '.') . ' RSD';
                 <?php endforeach; ?>
             </ul>
 
-        <!-- Ako nema greške, ali nema ni stavki, prikazujemo praznu korpu. -->
+        <!-- If there is no error, but there are no items, we show an empty basket. -->
         <?php elseif (empty($_output['cart_items'])): ?>
             <p>Your cart is empty.</p>
 
             <a href="<?= FILE_INDEX ?>?modul=proizvodi">
-                Pogledaj proizvode
+                Browse products
             </a>
 
-        <!-- Ako postoje stavke, prikazujemo kartice i pregled ukupne cene. -->
+        <!-- If there are items, we show cards and review the total price. -->
         <?php else: ?>
             <div class="cart_layout">
 
-                <!-- Ovaj deo sadrži sve kartice proizvoda. -->
+                <!-- This section contains all product cards. -->
                 <div class="cart_grid">
 
                     <!-- Jedan prolazak kroz petlju pravi jednu karticu. -->
@@ -56,46 +56,46 @@ $money = fn($cents) => number_format($cents / 100, 2, ',', '.') . ' RSD';
                         <?php $isAvailable = (int) $item['is_active'] === 1; ?>
                         <article class="cart_card<?= $isAvailable ? '' : ' is-unavailable' ?>">
 
-                            <!-- Klik na sliku otvara detalje tog proizvoda. -->
+                            <!-- Clicking on a picture opens up the details of this product. -->
                             <a class="cart_image"
                                href="<?= FILE_INDEX ?>?modul=proizvod&amp;id=<?= (int) $item['item_id'] ?>">
 
-                                <!-- Putanju do foldera spajamo sa nazivom slike iz baze. -->
+                                <!-- We connect the path to the folder with the name of the image from the database. -->
                                 <img src="<?= DIR_PUBLIC_PRODUCTS . $e($item['photo']) ?>"
                                      alt="<?= $e($item['name']) ?>">
                             </a>
 
-                            <!-- Naziv proizvoda je takođe link ka detaljima. -->
+                            <!-- The name of the product is also a link to the details. -->
                             <h2 class="cart_name">
                                 <a href="<?= FILE_INDEX ?>?modul=proizvod&amp;id=<?= (int) $item['item_id'] ?>">
                                     <?= $e($item['name']) ?>
                                 </a>
                             </h2>
 
-                            <!-- Size pripada izabranoj varijanti proizvoda. -->
+                            <!-- Size belongs to the selected product variant. -->
                             <p class="cart_variant">
                                 <?= $e($item['size_name']) ?>
                                 | <?= $e($item['color_name']) ?>
                             </p>
 
-                            <!-- Ovde prikazujemo cenu jednog komada. -->
+                            <!-- Here we show the price of one piece. -->
                             <p class="cart_price">
                                 <?= $money((int) $item['unit_cents']) ?>
                             </p>
 
                             <?php if (!$isAvailable): ?>
-                                <!-- Admin je uklonio proizvod iz prodavnice dok je bio u korpi. -->
+                                <!-- Admin removed the product from the store while he was in the basket. -->
                                 <p class="cart_unavailable" role="note">
-                                    Ovaj proizvod više nije dostupan. Ne računa se u ukupnu cenu &mdash; možete ga izbrisati iz korpe.
+                                    This product is no longer available. It does not count at the total price — you can delete it from the basket.
                                 </p>
                             <?php endif; ?>
 
-                            <!-- Svaka kartica ima svoju formu za izmenu stavke. -->
+                            <!-- Each card has its own form for changing the item. -->
                             <form class="cart_actions"
                                 method="post"
                                 action="<?= FILE_INDEX ?>?modul=korpa-izmeni">
 
-                                <!-- Šaljemo ID stavke iz korpe i token sesije. -->
+                                <!-- Sending item IDs from the trash and the session streams. -->
                                 <input type="hidden"
                                         name="cart_item_id"
                                         value="<?= (int) $item['id'] ?>">
@@ -104,16 +104,16 @@ $money = fn($cents) => number_format($cents / 100, 2, ',', '.') . ' RSD';
                                         name="cart_token"
                                         value="<?= $e($_SESSION['cart_token']) ?>">
 
-                                <!-- Samo kliknuto submit dugme šalje svoju vrednost action. -->
+                                <!-- Just click the submit button sends its value action. -->
                                 <button type="submit"
                                     class="cart_remove"
                                     name="action"
                                     value="remove">
-                                    Izbriši
+                                    Delete
                                 </button>
 
                                 <div class="cart_quantity" aria-label="Quantity">
-                                <!-- Na količini 1 minus je onemogućen. -->
+                                <!-- The quantity 1 minus is disabled. -->
                                     <button type="submit"
                                             name="action"
                                             value="decrease"
@@ -124,7 +124,7 @@ $money = fn($cents) => number_format($cents / 100, 2, ',', '.') . ' RSD';
 
                                     <span><?= (int) $item['quantity'] ?></span>
 
-                                <!-- Plus se zaustavlja na lageru ili na ograničenju od 10. -->
+                                <!-- Plus it stops at the lager or the limit of 10. -->
                                 <button type="submit"
                                         name="action"
                                         value="increase"
@@ -140,14 +140,14 @@ $money = fn($cents) => number_format($cents / 100, 2, ',', '.') . ' RSD';
                     <?php endforeach; ?>
                 </div>
 
-                <!-- Odvojeni pregled ukupne vrednosti svih stavki. -->
+                <!-- A separate review of the total value of all items. -->
                 <aside class="cart_summary" aria-labelledby="cart-summary-title">
                     <h2 id="cart-summary-title">Cart summary</h2>
 
                     <div class="cart_total">
                         <span>Total</span>
 
-                        <!-- Modul je već sabrao cenu svih komada. -->
+                        <!-- The module has already collected the price of all the pieces. -->
                         <strong>
                             <?= $money($_output['cart_total_cents']) ?>
                         </strong>
@@ -155,7 +155,7 @@ $money = fn($cents) => number_format($cents / 100, 2, ',', '.') . ' RSD';
 
                     <p class="cart_tax">* Including VAT</p>
 
-                    <!-- Otvara pregled i unos podataka. Shopping se potvrđuje tek na sledećoj stranici. -->
+                    <!-- Opens the view and data entry. Shopping is confirmed only on the next page. -->
                     <a href="<?= FILE_INDEX ?>?modul=porucivanje" class="btn">
                         Checkout
                     </a>

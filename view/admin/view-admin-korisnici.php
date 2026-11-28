@@ -1,9 +1,9 @@
 <?php
-// kraca funkcija za bezbedan ispis teksta u HTML
+// shortcut function for secure text printing in HTML
 $e = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
-// broj sa tackom za hiljade: 1250 -> 1.250
-$number = fn($value) => number_format((int) $value, 0, ',', '.');
-// inicijali za krug: "Nina Zlatković" -> "NZ"
+// number with point for thousands: 1250-> 1,250
+$number = fn($value) => number_format((int) $value, 0, '.', ',');
+// Initials for round: "Nina Zlatkovic" -> "NZ"
 $initials = fn($first, $last) => mb_strtoupper(mb_substr($first, 0, 1, 'UTF-8') . mb_substr($last, 0, 1, 'UTF-8'), 'UTF-8');
  
 $stats = $_output['stats'];
@@ -22,8 +22,8 @@ $isFiltered = $_output['search_text'] !== '' || $_output['role'] !== '';
  
         <div class="admin_content">
             <header class="admin_head">
-                <h1 class="admin_title">Korisnici</h1>
-                <p class="admin_subtitle">Svi registrovani nalozi u prodavnici.</p>
+                <h1 class="admin_title">Users</h1>
+                <p class="admin_subtitle">All accounts registered with the store.</p>
             </header>
  
             <?php if (!empty($_output['app_errors'])): ?>
@@ -35,22 +35,22 @@ $isFiltered = $_output['search_text'] !== '' || $_output['role'] !== '';
             <?php endif; ?>
  
             <?php if ($stats !== null): ?>
-                <!-- KARTICE SA BROJEVIMA -->
+                <!-- Cards with numbers -->
                 <div class="admin_stats">
                     <div class="admin_stat">
-                        <p class="admin_stat_label">Ukupno naloga</p>
+                        <p class="admin_stat_label">Total accounts</p>
                         <p class="admin_stat_value"><?= $number($stats['total']) ?></p>
                     </div>
                     <div class="admin_stat">
-                        <p class="admin_stat_label">Kupci</p>
+                        <p class="admin_stat_label">Customers</p>
                         <p class="admin_stat_value"><?= $number($stats['customers']) ?></p>
                     </div>
                     <div class="admin_stat">
-                        <p class="admin_stat_label">Admini</p>
+                        <p class="admin_stat_label">Admins</p>
                         <p class="admin_stat_value"><?= $number($stats['admins']) ?></p>
                     </div>
                     <div class="admin_stat">
-                        <p class="admin_stat_label">Novi (30 dana)</p>
+                        <p class="admin_stat_label">New in the last 30 days</p>
                         <p class="admin_stat_value"><?= $number($stats['new_users']) ?></p>
                     </div>
                 </div>
@@ -63,13 +63,13 @@ $isFiltered = $_output['search_text'] !== '' || $_output['role'] !== '';
                 <label class="admin_field admin_field_grow">
                     <span class="admin_field_label">Search</span>
                     <input type="search" name="q" value="<?= $e($_output['search_text']) ?>"
-                           placeholder="Ime, prezime, email ili telefon" maxlength="50">
+                           placeholder="First name, last name, email, or phone" maxlength="50">
                 </label>
  
                 <label class="admin_field">
-                    <span class="admin_field_label">Uloga</span>
+                    <span class="admin_field_label">Role</span>
                     <select name="uloga">
-                        <option value="">Svi korisnici</option>
+                        <option value="">All users</option>
                         <?php foreach ($_output['role_options'] as $key => $option): ?>
                             <option value="<?= $e($key) ?>" <?= $_output['role'] === $key ? 'selected' : '' ?>>
                                 <?= $e($option['label']) ?>
@@ -79,7 +79,7 @@ $isFiltered = $_output['search_text'] !== '' || $_output['role'] !== '';
                 </label>
  
                 <label class="admin_field">
-                    <span class="admin_field_label">Sortiranje</span>
+                    <span class="admin_field_label">Sort by</span>
                     <select name="sort">
                         <?php foreach ($_output['sort_options'] as $key => $option): ?>
                             <option value="<?= $e($key) ?>" <?= $_output['sort'] === $key ? 'selected' : '' ?>>
@@ -90,42 +90,42 @@ $isFiltered = $_output['search_text'] !== '' || $_output['role'] !== '';
                 </label>
  
                 <div class="admin_toolbar_actions">
-                    <button type="submit" class="admin_btn">Primeni</button>
+                    <button type="submit" class="admin_btn">Apply</button>
                     <?php if ($isFiltered): ?>
-                        <a href="<?= FILE_INDEX ?>?modul=admin-korisnici" class="admin_link">Poništi</a>
+                        <a href="<?= FILE_INDEX ?>?modul=admin-korisnici" class="admin_link">Reset</a>
                     <?php endif; ?>
                 </div>
             </form>
  
-            <!-- TABELA KORISNIKA (ako baza nije odgovorila, gore je vec poruka o gresci - tabelu ne prikazujemo) -->
+            <!-- USER TABLE (if base hasn't answered, there's already a error message up there - we don't show the table) -->
             <?php if (empty($_output['app_errors'])): ?>
             <section class="admin_panel" aria-labelledby="users-title">
                 <div class="admin_panel_head">
-                    <h2 id="users-title" class="admin_panel_title">Lista korisnika</h2>
+                    <h2 id="users-title" class="admin_panel_title">User List</h2>
                     <p class="admin_panel_note">
                         <?php if ($total > 0): ?>
-                            Prikazano <?= $from ?>–<?= $to ?> od <?= $total ?>
+                            Showing <?= $from ?>–<?= $to ?> of <?= $total ?>
                         <?php else: ?>
-                            0 korisnika
+                            0 users
                         <?php endif; ?>
                     </p>
                 </div>
  
                 <?php if (empty($_output['users'])): ?>
                     <p class="admin_empty">
-                        <?= $isFiltered ? 'Nema korisnika za izabrane filtere.' : 'Još nema registrovanih korisnika.' ?>
+                        <?= $isFiltered ? 'No user found for the selected filters.' : 'No registered users yet.' ?>
                     </p>
                 <?php else: ?>
                     <div class="admin_table_wrap">
                         <table class="admin_table">
                             <thead>
                                 <tr>
-                                    <th scope="col">Korisnik</th>
-                                    <th scope="col">Telefon</th>
-                                    <th scope="col">Mesto</th>
-                                    <th scope="col">Uloga</th>
-                                    <th scope="col" class="admin_num">U korpi</th>
-                                    <th scope="col">Registrovan</th>
+                                    <th scope="col">User</th>
+                                    <th scope="col">Phone</th>
+                                    <th scope="col">City</th>
+                                    <th scope="col">Role</th>
+                                    <th scope="col" class="admin_num">In cart</th>
+                                    <th scope="col">Registered</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -145,10 +145,10 @@ $isFiltered = $_output['search_text'] !== '' || $_output['role'] !== '';
                                                     <span class="admin_user_name">
                                                         <?= $e($user['first_name'] . ' ' . $user['last_name']) ?>
                                                         <?php if ($isMe): ?>
-                                                            <span class="admin_user_me">(vi)</span>
+                                                            <span class="admin_user_me">(you)</span>
                                                         <?php endif; ?>
                                                     </span>
-                                                    <!-- mailto: klik otvara program za email -->
+                                                    <!-- emailto: click opens email program -->
                                                     <a href="mailto:<?= $e($user['email']) ?>" class="admin_user_email"><?= $e($user['email']) ?></a>
                                                 </span>
                                             </div>
@@ -165,13 +165,13 @@ $isFiltered = $_output['search_text'] !== '' || $_output['role'] !== '';
                                         </td>
                                         <td>
                                             <span class="admin_badge <?= $isAdmin ? 'admin_badge_admin' : 'admin_badge_customer' ?>">
-                                                <?= $isAdmin ? 'Admin' : 'Kupac' ?>
+                                                <?= $isAdmin ? 'Admin' : 'Customer' ?>
                                             </span>
                                         </td>
                                         <td class="admin_num">
                                             <?= $cartItems > 0 ? $cartItems . ' kom.' : '<span class="admin_muted">&mdash;</span>' ?>
                                         </td>
-                                        <td class="admin_date"><?= $e(date('d.m.Y.', strtotime($user['registration_date']))) ?></td>
+                                        <td class="admin_date"><?= $e(date('M j, Y', strtotime($user['registration_date']))) ?></td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
@@ -183,9 +183,9 @@ $isFiltered = $_output['search_text'] !== '' || $_output['role'] !== '';
  
             <!-- STRANICENJE -->
             <?php if ($totalPages > 1): ?>
-                <nav class="pagination" aria-label="Stranice">
+                <nav class="pagination" aria-label="Pagination">
                     <?php if ($page > 1): ?>
-                        <a href="<?= $e(admin_users_url($query + ['strana' => $page - 1])) ?>" class="pagination_arrow" aria-label="Prethodna stranica">&lsaquo;</a>
+                        <a href="<?= $e(admin_users_url($query + ['strana' => $page - 1])) ?>" class="pagination_arrow" aria-label="Previous page">&lsaquo;</a>
                     <?php else: ?>
                         <span class="pagination_arrow is-disabled" aria-hidden="true">&lsaquo;</span>
                     <?php endif; ?>
@@ -199,7 +199,7 @@ $isFiltered = $_output['search_text'] !== '' || $_output['role'] !== '';
                     <?php endfor; ?>
  
                     <?php if ($page < $totalPages): ?>
-                        <a href="<?= $e(admin_users_url($query + ['strana' => $page + 1])) ?>" class="pagination_arrow" aria-label="Sledeća stranica">&rsaquo;</a>
+                        <a href="<?= $e(admin_users_url($query + ['strana' => $page + 1])) ?>" class="pagination_arrow" aria-label="Next page">&rsaquo;</a>
                     <?php else: ?>
                         <span class="pagination_arrow is-disabled" aria-hidden="true">&rsaquo;</span>
                     <?php endif; ?>

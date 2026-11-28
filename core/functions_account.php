@@ -1,23 +1,23 @@
 <?php
 
-// Menjamo samo lozinku naloga iz sesije; ostali podaci profila ostaju isti.
-// Lozinke se ne trimuju: razmak može biti deo stvarne lozinke.
+// We only change the password of the order from the session; the other profile data remains the same.
+// Passwords are not tripped: spaces can be part of the actual password.
 function account_change_password($db, $userId, $current, $password, $confirmation)
 {
     $errors = [];
     if ($current === '') {
-        $errors[] = 'Unesite staru lozinku.';
+        $errors[] = 'Enter your current password.';
     }
     // Pratimo ista pravila kao pri registraciji: najmanje 8 znakova,
-    // najviše 72 bajta zbog bcrypt algoritma i bez nultog znaka.
+    // not more than 72 bytes due to the encryption of the algorithm and no null character.
     if ($password === '' || $confirmation === '') {
-        $errors[] = 'Unesite novu lozinku u oba polja.';
+        $errors[] = 'Enter a new password in both fields.';
     } elseif ($password !== $confirmation) {
-        $errors[] = 'Nove lozinke se ne poklapaju.';
+        $errors[] = 'New passwords don\'t match.';
     } elseif (mb_strlen($password, 'UTF-8') < 8) {
-        $errors[] = 'Nova lozinka mora imati najmanje 8 znakova.';
+        $errors[] = 'The new password must have at least 8 characters.';
     } elseif (strlen($password) > 72 || str_contains($password, "\0")) {
-        $errors[] = 'Unesite drugu lozinku. Ova je preduga ili sadrži nedozvoljen znak.';
+        $errors[] = 'Enter a different password. It is too long or contains an invalid character.';
     }
     if ($errors) {
         return $errors;
@@ -25,13 +25,13 @@ function account_change_password($db, $userId, $current, $password, $confirmatio
 
     $users = common_fetch_all($db, 'SELECT `password` FROM `user` WHERE `id` = ?', 'i', [$userId]);
     if (!$users || !password_verify($current, $users[0]['password'])) {
-        return ['Stara lozinka nije ispravna.'];
+        return ['Your current password is incorrect.'];
     }
-    // U bazi se čuva samo novi hash, nikada uneta lozinka kao običan tekst.
+    // Only new hash is stored in the base, never entered password as plain text.
     $hash = password_hash($password, PASSWORD_DEFAULT);
-    // Uslov za stari hash štiti od prepisivanja istovremene promene u drugoj kartici.
+    // The condition for the old hash protects from rewriting the simultaneous change in the second card.
     $changed = common_execute($db,
         'UPDATE `user` SET `password` = ? WHERE `id` = ? AND BINARY `password` = ?',
         'sis', [$hash, $userId, $users[0]['password']]);
-    return $changed === 1 ? [] : ['Lozinka je u međuvremenu promenjena. Pokušajte ponovo sa trenutnom lozinkom.'];
+    return $changed === 1 ? [] : ['The password has been changed in the meantime. Try again with the current password.'];
 }

@@ -11,8 +11,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&family=Playfair+Display:wght@400&display=swap" rel="stylesheet">
 
     <?php
-    // ?v=... je vreme poslednje izmene fajla: kad se CSS ili JS promeni, menja se i adresa,
-    // pa browser odmah ucitava novu verziju umesto stare iz kesa (nije potreban Ctrl+F5)
+    // ?v=... is the time of the last file change: when CSS or JS changes, the address changes,
+    // so the browser immediately loads a new version instead of the old one from the bag (Ctrl+F5)
     $asset = fn($path) => $path . '?v=' . filemtime(DIR_ROOT . $path);
     ?>
     <!-- css -->
@@ -38,9 +38,9 @@
     <!-- js (defer = ucitava se posle stranice) -->
     <!-- pretraga u headeru -->
     <script src="<?= $asset(DIR_PUBLIC_JS . 'search.js') ?>" defer></script>
-    <!-- tabela velicina -->
+    <!-- Size guide -->
     <script src="<?= $asset(DIR_PUBLIC_JS . 'size-guide.js') ?>" defer></script>
-    <!-- srca - omiljeno -->
+    <!-- Favorites -->
     <script src="<?= $asset(DIR_PUBLIC_JS . 'favorites.js') ?>" defer></script>
 </head>
 <body>

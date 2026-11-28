@@ -1,13 +1,13 @@
 <?php
-// Admin - detalji jedne porudžbine (?modul=admin-porudzbina&id=12):
-// proizvodi, kupac, adresa za dostavu, plaćanje i promena statusa.
+// Admin - details of one order (?module=admin-recommendation&id=12):
+// products, customer, address for delivery, payment and change of status.
 //
-// Promena statusa stiže kao POST sa iste stranice (polje "status").
-// Dozvoljeni prelazi su u admin_order_next_statuses() (core/functions_admin_orders.php):
-//   Primljena -> U pripremi -> Poslata -> Isporučena, a otkazati se može dok paket nije poslat.
-// Kod otkazivanja se komadi iz porudžbine vraćaju na lager.
+// The status change comes as POST from the same page (box "status").
+// The allowed transitions are to admin_order_next_statuss() (core/functions_admin_orders.php):
+//   Received -> In preparation -> Sent -> Delivered, and cancelled can be cancelled until the package is sent.
+// When you cancel the order, the pieces return to the lager.
 
-// Zaštita: dalje prolazi samo admin.
+// Protection: only the admin is still passing.
 if (!common_require_admin($_db, $_output)) {
     return;
 }
@@ -19,17 +19,17 @@ require_once(DIR_CORE . 'functions_order_tracking.php');
 $_output['admin_page'] = 'porudzbine';
 $statuses = admin_order_statuses();
 
-// token za formu promene statusa (isti kao na ostalim admin stranicama)
+// status change token (the same as on other admin pages)
 $_SESSION['admin_token'] ??= bin2hex(random_bytes(32));
 
-// 1. koja porudžbina - ID mora biti pozitivan ceo broj
+// 1. that order - ID must be a positive integer
 $orderId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $orderUrl = FILE_INDEX . '?modul=admin-porudzbina&id=' . (int) $orderId;
 
-// 2. PROMENA STATUSA
+// 2. STATUS CHANGE
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && is_int($orderId)) {
     if (!admin_check_token()) {
-        $_SESSION['admin_flash'] = admin_flash_error('Zahtev nije važeći. Osvežite stranicu i pokušajte ponovo.');
+        $_SESSION['admin_flash'] = admin_flash_error('This request is invalid. Refresh the page and try again.');
         common_redirect($orderUrl);
     }
 
@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && is_int($orderId)) {
     try {
         mysqli_begin_transaction($_db);
 
-        // FOR UPDATE zaključava porudžbinu dok ne završimo - dva admina ne mogu istovremeno da je menjaju
+        // FOR UPDATE locks the order until we're done - two admins can't change it at the same time
         $rows = common_fetch_all($_db, 'SELECT `status` FROM `orders` WHERE `id` = ? FOR UPDATE', 'i', [$orderId]);
         if (empty($rows)) {
             mysqli_rollback($_db);
@@ -46,14 +46,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && is_int($orderId)) {
         }
         $oldStatus = $rows[0]['status'];
 
-        // novi status mora biti jedan od dozvoljenih iz trenutnog (npr. isporučena se ne može vratiti na "u pripremi")
+        // the new status must be one of the allowed from the current (e.g. delivered cannot be returned to "on preparation")
         if (!in_array($newStatus, admin_order_next_statuses($oldStatus), true)) {
             mysqli_rollback($_db);
-            $_SESSION['admin_flash'] = admin_flash_error('Status porudžbine je u međuvremenu promenjen ili ovaj prelaz nije dozvoljen. Proverite trenutni status.');
+            $_SESSION['admin_flash'] = admin_flash_error('The order status has been changed in the meantime or this transition is not allowed. Please check your current status.');
             common_redirect($orderUrl);
         }
 
-        // otkazivanje: svaki komad iz porudžbine se vraća na lager svoje veličine
+        // cancellation: each piece of order returns to its own size's lager
         if ($newStatus === 'cancelled') {
             common_execute(
                 $_db,
@@ -68,27 +68,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && is_int($orderId)) {
 
         common_execute($_db, 'UPDATE `orders` SET `status` = ? WHERE `id` = ?', 'si', [$newStatus, $orderId]);
 
-        // istorija: kada je porudžbina dobila ovaj status (kupac datum vidi u "Praćenje porudžbine")
+        // History: when order received this status (the buyer sees in "Following Order")
         common_execute($_db, 'INSERT INTO `order_status_history` (`order_id`, `status`) VALUES (?, ?)', 'is', [$orderId, $newStatus]);
 
         mysqli_commit($_db);
     } catch (mysqli_sql_exception $error) {
         mysqli_rollback($_db);
-        $_SESSION['admin_flash'] = admin_flash_error('Status trenutno ne može da se promeni. Pokušajte ponovo.');
+        $_SESSION['admin_flash'] = admin_flash_error('The status cannot be changed at the moment. Try again.');
         common_redirect($orderUrl);
     }
 
     $_SESSION['admin_flash'] = [
-        'title' => $newStatus === 'cancelled' ? 'Porudžbina je otkazana' : 'Status je promenjen',
+        'title' => $newStatus === 'cancelled' ? 'Order cancelled' : 'Status has changed',
         'text' => $newStatus === 'cancelled'
-            ? 'Order #' . $orderId . ' je otkazana, a svi komadi su vraćeni na lager.'
-            : 'Order #' . $orderId . ' je sada „' . $statuses[$newStatus]['label'] . '“. Kupac novi status vidi u „Moje porudžbine“.',
+            ? 'Order #' . $orderId . ' was cancelled and all items were returned to stock.'
+            : 'Order #' . $orderId . ' is now “' . $statuses[$newStatus]['label'] . '”. The customer can see the new status under My orders.',
     ];
-    // Post/Redirect/Get - osvežavanje stranice ne šalje formu ponovo
+    // Post/Redirect/Get - Page refresh does not send the form again
     common_redirect($orderUrl);
 }
 
-// 3. PRIKAZ - porudžbina sa podacima kupca
+// 3. PRIVATE - order with customer data
 $order = null;
 if (is_int($orderId)) {
     try {
@@ -111,7 +111,7 @@ if (is_int($orderId)) {
     }
 }
 
-// porudžbina ne postoji (pogrešan ID) - stranica 404
+// order does not exist (bad ID) - page 404
 if ($order === null) {
     http_response_code(404);
     $_output['page_title'] = 'Order not found';
@@ -125,11 +125,11 @@ $_output['order'] = $order;
 $_output['statuses'] = $statuses;
 $_output['next_statuses'] = admin_order_next_statuses($order['status']);
 $_output['items'] = [];
-// datum svakog koraka (Primljena, U pripremi, Poslata...) - prikazuje se ispod koraka
+// date of each step (Received, In preparation, Sent...) - shows below steps
 $_output['status_dates'] = tracking_dates($_db, $orderId, $order['created_at']);
 
-// 4. proizvodi iz porudžbine - naziv, veličina, boja, slika i cena su sačuvani u trenutku kupovine,
-//    a LEFT JOIN do proizvoda služi samo za link "Izmeni proizvod" (ako proizvod još postoji)
+// 4. order products - name, size, color, image and price are saved at the time of purchase,
+//    a LEFT JOIN only serves for link "Change Product" (if product still exists)
 try {
     $_output['items'] = common_fetch_all(
         $_db,
@@ -144,8 +144,8 @@ try {
         [$orderId]
     );
 } catch (mysqli_sql_exception $error) {
-    $_output['app_errors'][] = 'Proizvodi iz porudžbine trenutno nisu dostupni.';
+    $_output['app_errors'][] = 'Order products are not currently available.';
 }
 
-// poruka posle promene statusa (prozor preko stranice)
+// message after status change (page window)
 $_output['flash'] = admin_take_flash();

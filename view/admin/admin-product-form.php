@@ -1,10 +1,10 @@
 <?php
-// ZAJEDNICKA FORMA ZA PROIZVOD - koriste je view-admin-proizvod-dodaj.php i view-admin-proizvod-izmeni.php.
+// COMMON FORM FOR PRODUCTION - use it view-admin-product-add.php and view-admin-product-change.php.
 // Pre ukljucivanja ovog fajla, view postavlja:
-//   $formAction   - adresa na koju se salje forma
-//   $submitLabel  - tekst na dugmetu ("Sačuvaj proizvod" / "Sačuvaj promene")
-//   $errorTitle   - naslov iznad gresaka
-//   $currentPhoto - ime trenutne slike (kod izmene) ili null (kod dodavanja)
+//   $formAction - the address to which the form is sent
+//   $submitLabel - text on the button ("Save product" / "Save changes")
+//   $errorTitle - title above error
+//   $currentPhoto - current image name (change code) or null (add code)
 $e = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 $form = $_output['form'];
 $isEdit = $currentPhoto !== null;
@@ -18,41 +18,41 @@ $isEdit = $currentPhoto !== null;
     </ul>
 <?php endif; ?>
 
-<!-- enctype="multipart/form-data" je obavezan kad forma salje fajl (sliku) -->
+<!-- Enctype="multipart/form-data" is required when the form sends a file (image) -->
 <form class="admin_form" method="post" action="<?= $e($formAction) ?>" enctype="multipart/form-data">
     <input type="hidden" name="admin_token" value="<?= $e($_SESSION['admin_token']) ?>">
 
-    <!-- LEVA KOLONA: osnovni podaci -->
+    <!-- LEVA COLONEL: Basic data -->
     <div class="admin_panel admin_form_main">
         <div class="admin_panel_head">
-            <h2 class="admin_panel_title">Osnovni podaci</h2>
+            <h2 class="admin_panel_title">Basic information</h2>
         </div>
 
         <div class="admin_form_body">
             <div class="admin_field">
-                <label class="admin_field_label" for="product-name">Naziv</label>
+                <label class="admin_field_label" for="product-name">Name</label>
                 <input type="text" id="product-name" name="name" maxlength="30" required
-                       value="<?= $e($form['name']) ?>" placeholder="npr. Lanena Haljina &quot;Sofia&quot;">
-                <small class="admin_hint">Najviše 30 znakova.</small>
+                       value="<?= $e($form['name']) ?>" placeholder="e.g. Sofia Linen Dress">
+                <small class="admin_hint">Up to 30 characters.</small>
             </div>
 
             <div class="admin_field">
-                <label class="admin_field_label" for="product-description">Opis</label>
+                <label class="admin_field_label" for="product-description">Description</label>
                 <textarea id="product-description" name="description" rows="5" maxlength="2000" required
-                          placeholder="Materijal, kroj, za koju priliku..."><?= $e($form['description']) ?></textarea>
+                          placeholder="Fabric, fit, and how to wear it"><?= $e($form['description']) ?></textarea>
             </div>
 
             <div class="admin_form_row">
                 <div class="admin_field">
-                    <label class="admin_field_label" for="product-price">Cena (RSD)</label>
+                    <label class="admin_field_label" for="product-price">Price (RSD)</label>
                     <input type="number" id="product-price" name="price" min="1" max="999999" step="0.01"
-                           inputmode="decimal" required value="<?= $e($form['price']) ?>" placeholder="npr. 7200">
+                           inputmode="decimal" required value="<?= $e($form['price']) ?>" placeholder="e.g. 7200">
                 </div>
 
                 <div class="admin_field">
-                    <label class="admin_field_label" for="product-category">Kategorija</label>
+                    <label class="admin_field_label" for="product-category">Category</label>
                     <select id="product-category" name="category_id" required>
-                        <option value="" disabled <?= $form['category_id'] === '' ? 'selected' : '' ?>>Izaberite</option>
+                        <option value="" disabled <?= $form['category_id'] === '' ? 'selected' : '' ?>>Select an option</option>
                         <?php foreach ($_output['categories'] as $category): ?>
                             <option value="<?= (int) $category['id'] ?>"
                                 <?= (string) $form['category_id'] === (string) $category['id'] ? 'selected' : '' ?>>
@@ -63,9 +63,9 @@ $isEdit = $currentPhoto !== null;
                 </div>
 
                 <div class="admin_field">
-                    <label class="admin_field_label" for="product-color">Boja</label>
+                    <label class="admin_field_label" for="product-color">Color</label>
                     <select id="product-color" name="color_id" required>
-                        <option value="" disabled <?= $form['color_id'] === '' ? 'selected' : '' ?>>Izaberite</option>
+                        <option value="" disabled <?= $form['color_id'] === '' ? 'selected' : '' ?>>Select an option</option>
                         <?php foreach ($_output['colors'] as $color): ?>
                             <option value="<?= (int) $color['id'] ?>"
                                 <?= (string) $form['color_id'] === (string) $color['id'] ? 'selected' : '' ?>>
@@ -82,37 +82,37 @@ $isEdit = $currentPhoto !== null;
     <div class="admin_form_side">
         <div class="admin_panel">
             <div class="admin_panel_head">
-                <h2 class="admin_panel_title">Slika</h2>
+                <h2 class="admin_panel_title">Image</h2>
             </div>
 
             <div class="admin_form_body">
-                <!-- pregled slike - kod izmene je tu trenutna slika; public/js/admin-product-form.js je menja izabranom -->
+                <!-- image preview - change code is current image; public/js/admin-product-form.js is changed -->
                 <div class="admin_image_preview" id="image-preview">
                     <?php if ($isEdit): ?>
-                        <img src="<?= DIR_PUBLIC_PRODUCTS . $e($currentPhoto) ?>" alt="Trenutna slika proizvoda">
+                        <img src="<?= DIR_PUBLIC_PRODUCTS . $e($currentPhoto) ?>" alt="Current product image">
                     <?php else: ?>
-                        <span class="admin_image_placeholder">Slika još nije izabrana</span>
+                        <span class="admin_image_placeholder">Image not yet selected</span>
                     <?php endif; ?>
                 </div>
 
                 <div class="admin_field">
-                    <label class="admin_field_label" for="product-photo"><?= $isEdit ? 'Nova slika (opciono)' : 'Fajl slike' ?></label>
-                    <!-- kod izmene polje nije obavezno: ako se ne izabere nova slika, ostaje trenutna -->
+                    <label class="admin_field_label" for="product-photo"><?= $isEdit ? 'New image (optional)' : 'Image file' ?></label>
+                    <!-- field change not required: if no new image is selected, it stays current -->
                     <input type="file" id="product-photo" name="photo" <?= $isEdit ? '' : 'required' ?>
                            accept="<?= $e(implode(',', $_output['image_types'])) ?>"
                            data-max-mb="<?= (int) $_output['image_max_mb'] ?>">
                     <?php if (!empty($_output['form_sent'])): ?>
-                        <!-- browser iz bezbednosnih razloga ne pamti izabrani fajl posle slanja forme -->
+                        <!-- browser for security reasons does not remember the selected file after sending the form -->
                         <small class="admin_hint admin_hint_warn">
-                            <?= $isEdit ? 'Ako ste izabrali novu sliku, izaberite je ponovo.' : 'Posle slanja forme sliku treba izabrati ponovo.' ?>
+                            <?= $isEdit ? 'If you have selected a new image, select it again.' : 'After sending the image form, you must select the image again.' ?>
                         </small>
                     <?php endif; ?>
                     <small class="admin_hint" id="image-hint">
                         <?php if ($isEdit): ?>
-                            Ostavite prazno da zadržite trenutnu sliku.
+                            Leave empty to keep the current image.
                         <?php endif; ?>
-                        JPG, PNG ili WEBP, najviše <?= (int) $_output['image_max_mb'] ?> MB.
-                        Najbolje uspravna slika (3:4).
+                        JPG, PNG or WEBP, maximum <?= (int) $_output['image_max_mb'] ?> MB.
+                        A portrait image (3:4) works best.
                     </small>
                 </div>
             </div>
@@ -120,7 +120,7 @@ $isEdit = $currentPhoto !== null;
 
         <div class="admin_panel">
             <div class="admin_panel_head">
-                <h2 class="admin_panel_title">Stanje po veličinama</h2>
+                <h2 class="admin_panel_title">Stock by size</h2>
             </div>
 
             <div class="admin_form_body">
@@ -129,14 +129,14 @@ $isEdit = $currentPhoto !== null;
                         <?php $sizeId = (int) $size['id']; ?>
                         <div class="admin_size">
                             <label for="stock-<?= $sizeId ?>"><?= $e($size['name']) ?></label>
-                            <!-- name="stock[3]" - PHP od ovih polja pravi niz $_POST['stock'] = [id velicine => komada] -->
+                            <!-- name="stock[3]" - PHP of these fields right down to $_POST['stock'] = [id size=> pieces] -->
                             <input type="number" id="stock-<?= $sizeId ?>" name="stock[<?= $sizeId ?>]"
                                    min="0" max="999" step="1" inputmode="numeric"
                                    value="<?= $e($form['stock'][$sizeId] ?? 0) ?>">
                         </div>
                     <?php endforeach; ?>
                 </div>
-                <small class="admin_hint">Broj komada na lageru. 0 znači da je veličina rasprodata.</small>
+                <small class="admin_hint">Enter the stock for each size. Use 0 for sold-out sizes.</small>
             </div>
         </div>
     </div>
@@ -144,11 +144,11 @@ $isEdit = $currentPhoto !== null;
     <!-- DUGMICI -->
     <div class="admin_form_actions">
         <button type="submit" class="admin_btn"><?= $e($submitLabel) ?></button>
-        <a href="<?= FILE_INDEX ?>?modul=admin-proizvodi" class="admin_link"><?= $isEdit ? 'Nazad na listu' : 'Otkaži' ?></a>
+        <a href="<?= FILE_INDEX ?>?modul=admin-proizvodi" class="admin_link"><?= $isEdit ? 'Back to List' : 'Cancel' ?></a>
     </div>
 </form>
 
-<?php include(DIR_VIEW . 'admin/admin-flash.php'); // prozor sa porukom posle cuvanja ?>
+<?php include(DIR_VIEW . 'admin/admin-flash.php'); // Post-message window ?>
 
 <script src="<?= DIR_PUBLIC_JS ?>admin.js?v=<?= filemtime(DIR_ROOT . 'public/js/admin.js') ?>"></script>
 <script src="<?= DIR_PUBLIC_JS ?>admin-product-form.js?v=<?= filemtime(DIR_ROOT . 'public/js/admin-product-form.js') ?>"></script>

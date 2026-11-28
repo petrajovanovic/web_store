@@ -31,7 +31,7 @@
   const newCity = document.getElementById('new_city_name');
   const postalCode = document.getElementById('new_postal_code');
 
-  // Prazna adresa je opciona, a započeta se proverava kao celina.
+  // An empty address is optional, and it's started to check as a whole.
   function updateAddressFields() {
     const manual = otherCity.checked;
     const hasCity = manual
@@ -54,7 +54,7 @@
     const selected = cityOptions.some((option) => option.value.toLocaleLowerCase('sr') === choice);
     cityInput.setCustomValidity(
       hasAddress && !manual && choice !== '' && !selected
-        ? 'Izaberi ponuđeno mesto ili označi „Moje mesto nije na listi“.'
+        ? 'Choose a city from the list or select "My city is not listed".'
         : ''
     );
   }

@@ -1,7 +1,7 @@
 <?php
-// Admin - izmena postojeceg proizvoda (?modul=admin-proizvod-izmeni&id=5).
+// Admin - modification of existing product (?module=admin-product-change&id=5).
 // Ista forma i iste provere kao kod dodavanja (core/functions_admin.php),
-// samo je forma popunjena podacima iz baze, a nova slika nije obavezna.
+// only form is filled with database data, and the new image is not required.
 
 // Zastita: dalje prolazi samo admin.
 if (!common_require_admin($_db, $_output)) {
@@ -12,7 +12,7 @@ require_once(DIR_CORE . 'functions_admin.php');
 
 $_output['admin_page'] = 'proizvodi';
 
-// 1. koji proizvod menjamo - ID mora biti pozitivan ceo broj
+// 1. which product we're changing - ID must be a positive integer
 $itemId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $item = null;
 
@@ -32,7 +32,7 @@ if (is_int($itemId)) {
     }
 }
 
-// proizvod ne postoji (pogresan ili obrisan ID) - stranica 404
+// Product does not exist (wrong or deleted ID) - page 404
 if ($item === null) {
     http_response_code(404);
     $_output['page_title'] = 'Product not found';
@@ -44,12 +44,12 @@ $_output['page_title'] = 'Edit product - Admin';
 $_output['template_name'] = DIR_VIEW . 'admin/view-admin-proizvod-izmeni.php';
 $_output['item'] = $item;
 
-// 2. token, kategorije, boje, velicine i poruka o uspehu (isto kao kod dodavanja)
+// 2. current, categories, colors, size and message of success (as in addition)
 if (!admin_prepare_product_form($_db, $_output)) {
     return;
 }
 
-// 3. forma se popunjava trenutnim podacima proizvoda iz baze
+// 3rd form fills current product data from the database
 try {
     $stockRows = common_fetch_all(
         $_db,
@@ -58,11 +58,11 @@ try {
         [$itemId]
     );
 } catch (mysqli_sql_exception $error) {
-    $_output['app_errors'][] = 'Stanje po veličinama trenutno nije dostupno.';
+    $_output['app_errors'][] = 'State by size is currently unavailable.';
     return;
 }
 
-// [id velicine => komada]; velicina koja jos nema red u bazi dobija 0
+// [id size => pieces]; size that still has no order in the base gets 0
 $stockBySize = array_column($stockRows, 'in_stock', 'size_id');
 $stock = [];
 foreach ($_output['sizes'] as $size) {
@@ -78,34 +78,34 @@ $_output['form'] = [
     'stock' => $stock,
 ];
 
-// 4. forma jos nije poslata - samo je prikazujemo
+// The fourth form has not yet been sent - we are just showing it
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     return;
 }
 
-// 5. token i sve provere (slika NIJE obavezna - ako je ne posalje, ostaje stara)
+// 5. token and all checks (picture NOT required - if not sent, remains old)
 if (!admin_handle_product_post($_output, false)) {
-    return; // greske + forma sa onim sto je admin uneo
+    return; // errors + form with what admin entered
 }
 
 $form = $_output['form'];
 
-// 6. ako je izabrana nova slika, cuvamo je pod novim imenom
+// 6. If a new image is selected, we keep it under a new name
 $newPhoto = '';
 if (admin_image_was_sent($_FILES['photo'] ?? null)) {
     $newPhoto = admin_save_image($_FILES['photo'], $form['name']);
     if ($newPhoto === '') {
-        $_output['app_errors'][] = 'Slika trenutno ne može da se sačuva. Pokušajte ponovo.';
+        $_output['app_errors'][] = 'Image cannot be saved at the moment. Try again.';
         return;
     }
 }
 $photo = $newPhoto !== '' ? $newPhoto : $item['photo'];
 
-// 7. izmena u bazi - proizvod i stanje po velicinama zajedno, u jednoj transakciji
+// 7. change in base - product and state by size together, in one transaction
 try {
     mysqli_begin_transaction($_db);
 
-    // datum dodavanja i pol se ne menjaju
+    // Date of addition and half not changed
     common_execute(
         $_db,
         'UPDATE `item`
@@ -123,8 +123,8 @@ try {
         ]
     );
 
-    // stanje: ako red za velicinu postoji - menjamo broj komada, a ako ne postoji - dodajemo ga
-    // (par item_id + size_id je UNIQUE u tabeli item_size, pa radi ON DUPLICATE KEY UPDATE)
+    // state: if the row for size exists - we change the number of pieces, and if there is no - we add it
+    // (par item_id + size_id is UNIQUE in the table item_size, so ON DUPLATE KEY UPDATE)
     foreach ($form['stock'] as $sizeId => $stockValue) {
         common_execute(
             $_db,
@@ -135,32 +135,32 @@ try {
         );
     }
 
-    // cena je mozda promenjena - preracunavamo korpe u kojima je ovaj proizvod
+    // The price may have changed - we recalculate the baskets where this product is
     admin_recalculate_carts_with_item($_db, $itemId);
 
     mysqli_commit($_db);
 } catch (mysqli_sql_exception $error) {
-    // nista se ne menja - ponistavamo upise i brisemo NOVU sliku (stara ostaje)
+    // Nothing changes - we cancel the entries and delete the new picture (the old one stays)
     mysqli_rollback($_db);
     if ($newPhoto !== '') {
         @unlink(DIR_ROOT . DIR_PUBLIC_PRODUCTS . $newPhoto);
     }
-    $_output['app_errors'][] = 'Promene trenutno ne mogu da se sačuvaju. Pokušajte ponovo.';
+    $_output['app_errors'][] = 'The changes can not be saved at the moment. Try again.';
     return;
 }
 
-// 8. slika je zamenjena - staru brisemo sa diska ako je vise ne koristi nijedan proizvod
+// 8th image is replaced - the old one is removed from the disk if no product is used anymore
 if ($newPhoto !== '') {
     try {
         admin_delete_photo_if_unused($_db, $item['photo']);
     } catch (mysqli_sql_exception $error) {
-        // promene su vec sacuvane; stara slika ce samo ostati na disku
+        // changes have already been saved; the old image will only stay on disk
     }
 }
 
-// 9. uspeh: poruka za prozor + preusmeravanje na istu stranicu, sa novim podacima (Post/Redirect/Get)
+// 9. success: message for window + redirect to same page, with new data (Post/Redirect/Get)
 $_SESSION['admin_flash'] = [
-    'title' => 'Promene su sačuvane',
-    'text' => '„' . $form['name'] . '“ je izmenjen i promene se već vide u prodavnici.',
+    'title' => 'Changes have been saved',
+    'text' => '„' . $form['name'] . '“ it has been changed and changes are already seen in the store.',
 ];
 common_redirect(FILE_INDEX . '?modul=admin-proizvod-izmeni&id=' . $itemId);

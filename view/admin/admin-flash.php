@@ -1,16 +1,16 @@
 <?php
-// PORUKA U PROZORU - preko zatamnjene stranice, posle neke radnje (dodavanje, izmena, brisanje...).
-// Prikazuje se ako model postavi $_output['flash'] = ['title' => ..., 'text' => ..., 'type' => 'error' (opciono)].
+// A message in the window - over a dark page, after some action (addition, change, deletion...).
+// Display if the model sets $_output['flash'] = ['title' => ..., 'text' => ..., 'type' => 'error' (optional)].
 // Otvara ga public/js/admin.js (showModal).
 if (empty($_output['flash'])):
-    return;   // nema poruke - ovaj fajl ne ispisuje nista
+    return;   // no message - this file does not print anything
 endif;
 
 $flash = $_output['flash'];
 $isError = ($flash['type'] ?? '') === 'error';
 ?>
 <dialog class="admin_dialog<?= $isError ? ' is-error' : '' ?>" id="save-success" aria-labelledby="save-success-title">
-    <!-- omotac: klik unutar njega ne zatvara prozor, samo klik na zatamnjeni deo -->
+    <!-- Envelope: Click inside it does not close the window, just click on the dim part -->
     <div class="admin_dialog_inner">
         <div class="admin_dialog_icon" aria-hidden="true">
             <?php if ($isError): ?>
@@ -21,6 +21,6 @@ $isError = ($flash['type'] ?? '') === 'error';
         </div>
         <h2 id="save-success-title" class="admin_dialog_title"><?= htmlspecialchars($flash['title'], ENT_QUOTES, 'UTF-8') ?></h2>
         <p class="admin_dialog_text"><?= htmlspecialchars($flash['text'], ENT_QUOTES, 'UTF-8') ?></p>
-        <button type="button" class="admin_btn admin_dialog_close" data-dialog-close autofocus>Zatvori</button>
+        <button type="button" class="admin_btn admin_dialog_close" data-dialog-close autofocus>Close</button>
     </div>
 </dialog>

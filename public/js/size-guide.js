@@ -1,6 +1,6 @@
-// Tabela velicina (view/size-guide.php) - iskacuci prozor koji zatamni ostatak stranice.
-// Otvara se klikom na bilo koji link ili dugme sa atributom data-size-guide,
-// na primer "Vodič za Veličine" u footeru i "Tabela veličina" na stranici proizvoda.
+// Table size (view/size-guide.php) - pop up a window that darkens the rest of the page.
+// Open by clicking on any link or button with data-size-guide attribute,
+// For example, "The Guide to Sizes" in the footer and "The Table Size" on the product page.
  
 (function () {
   const dialog = document.getElementById('size-guide');
@@ -17,13 +17,13 @@
       return;
     }
  
-    // zatvaranje na X
+    // Close to X
     if (event.target.closest('[data-size-guide-close]')) {
       dialog.close();
     }
   });
  
-  // klik na tamnu pozadinu oko prozora ga zatvara (Escape ga zatvara sam od sebe)
+  // Clicking on a dark background around the window closes it (Escape closes it on its own)
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) {
       dialog.close();

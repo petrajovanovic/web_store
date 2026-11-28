@@ -1,15 +1,15 @@
-/* Prostor oko sadržaja korpe. */
+/* Space around the contents of the basket. */
 .cart_page {
   padding: 48px 20px 72px;
 }
 
-/* Ograničavamo širinu i centriramo sadržaj stranice. */
+/* We limit the width and center the contents of the page. */
 .cart_container {
   max-width: var(--content-width);
   margin: 0 auto;
 }
 
-/* Naslov koristi isti font kao ostali veći naslovi sajta. */
+/* The title uses the same font as the other larger site titles. */
 .cart_container > h1 {
   margin: 0 0 36px;
   font-family: "Playfair Display", Georgia, serif;
@@ -17,8 +17,8 @@
   font-weight: 400;
 }
 
-/* Levo su proizvodi, desno pregled ukupne cene.
-   Desna kolona ima 280px, a leva koristi preostali prostor. */
+/* Left are products, right review total price.
+   The right column has 280px, and the left column uses the remaining space. */
 .cart_layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 280px;
@@ -26,56 +26,56 @@
   gap: 48px;
 }
 
-/* Na širokom ekranu prikazujemo tri kartice u jednom redu.
-   minmax(0, 1fr) omogućava kolonama da se pravilno sužavaju. */
+/* On a wide screen, we're showing three cards in one row.
+   Minmax(0,1fr) allows columns to narrow properly. */
 .cart_grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 32px 24px;
 }
 
-/* Dugačak sadržaj kartice ne širi celu kolonu. */
+/* The long contents of the tab do not extend the entire column. */
 .cart_card {
   min-width: 0;
 }
 
-/* Sve slike dobijaju prostor istih proporcija.
-   Razmak ispod slike odvaja fotografiju od naziva proizvoda. */
+/* All images get the same proportions.
+   The distance below the image separates the photograph from the product name. */
 .cart_image {
   display: block;
   aspect-ratio: 4 / 5;
   margin-bottom: 20px;
 }
 
-/* Fotografija se uklapa u raspoloživi prostor bez odsecanja. */
+/* The photograph fits the available space without being cut off. */
 .cart_image img {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
 
-/* Veličina i razmak naslova kartice. */
+/* The size and spacing of the tab title. */
 .cart_name {
   margin: 0 0 10px;
   font-size: 15px;
   font-weight: 500;
 }
 
-/* Link za naziv prati boju teksta kartice. */
+/* The name link follows the color of the tab text. */
 .cart_name a {
   color: inherit;
   text-decoration: none;
 }
 
-/* Veličina, boja i cena imaju ujednačen razmak. */
+/* Size, color and price have equal distance. */
 .cart_variant,
 .cart_price {
   margin: 0 0 10px;
   font-size: 14px;
 }
 
-/* Ove grupe prikazuju svoje elemente vodoravno.
-   space-between raspoređuje prvi i poslednji element uz suprotne ivice. */
+/* These groups display their elements horizontally.
+   Space-Between sets out the first and last element along opposite edges. */
 .cart_actions,
 .cart_quantity,
 .cart_total {
@@ -84,18 +84,18 @@
   justify-content: space-between;
 }
 
-/* Brisanje je levo, a kontrola količine desno. */
+/* Wipe is left, and the volume control is right. */
 .cart_actions {
   gap: 12px;
   margin-top: 24px;
 }
 
-/* Razmak između minusa, broja i plusa. */
+/* The distance between the minus, the number and the plus. */
 .cart_quantity {
   gap: 12px;
 }
 
-/* Dugmad u kartici prate font i boju ostatka sadržaja. */
+/* The buttons in the tab follow the font and the colour of the remaining contents. */
 .cart_actions button {
   padding: 6px;
   border: 0;
@@ -104,13 +104,13 @@
   font: inherit;
 }
 
-/* Podvlačenjem naglašavamo opciju za brisanje. */
+/* By underlining, we emphasize the option to delete. */
 .cart_remove {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
-/* Pregled korpe izdvajamo pozadinom i tankim okvirom. */
+/* The basket view is separated by a background and a thin frame. */
 .cart_summary {
   padding: 24px;
   background: var(--color-background);
@@ -122,20 +122,20 @@
   font-size: 20px;
 }
 
-/* Ako na uskom ekranu nema prostora, cena može da pređe u novi red. */
+/* If there's no space on the narrow screen, the price can go to a new row. */
 .cart_total {
   flex-wrap: wrap;
   gap: 12px;
 }
 
-/* Napomena o PDV-u je sitnija i poravnata sa cenom. */
+/* The VAT note is smaller and aligned with the price. */
 .cart_tax {
   margin: 6px 0 24px;
   font-size: 12px;
   text-align: right;
 }
 
-/* Dugme za poručivanje zauzima širinu pregleda korpe. */
+/* The ordering button takes up the breadth of the basket. */
 .cart_summary .btn {
   width: 100%;
   display: flex;
@@ -143,20 +143,20 @@
   text-decoration: none;
 }
 
-/* Onemogućena dugmad prikazujemo bleđe. */
+/* Disabled buttons show fainter. */
 .cart_page button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
-/* Na manjim ekranima prikazujemo dve kartice po redu. */
+/* On smaller screens we display two tabs in order. */
 @media (max-width: 1000px) {
   .cart_grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* Na telefonu ukupna cena prelazi ispod proizvoda. */
+/* On the phone, the total price passes below the product. */
 @media (max-width: 760px) {
   .cart_layout {
     grid-template-columns: 1fr;
@@ -164,19 +164,19 @@
   }
 }
 
-/* Na najužim ekranima svaka kartica zauzima ceo red. */
+/* On the narrowest screens, each card takes its turn. */
 @media (max-width: 420px) {
   .cart_grid {
     grid-template-columns: 1fr;
   }
 }
 
-/* Aktivna dugmad pokazuju da mogu da se kliknu. */
+/* The active buttons show that they can be clicked. */
 .cart_actions button:not(:disabled) {
   cursor: pointer;
 }
 
-/* Jasno označavamo dugme do kog korisnik dođe tastaturom. */
+/* We clearly mark the button that the user comes to with the keyboard. */
 .cart_actions button:focus-visible {
   outline: 2px solid var(--color-text);
   outline-offset: 3px;
@@ -186,7 +186,7 @@
   color: #a23b2a;
   line-height: 1.6;
 }
-/* Proizvod koji je admin uklonio iz prodavnice dok je bio u korpi. */
+/* The product that the admin removed from the store while it was in the basket. */
 .cart_card.is-unavailable .cart_image,
 .cart_card.is-unavailable .cart_name,
 .cart_card.is-unavailable .cart_price {

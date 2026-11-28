@@ -1,4 +1,4 @@
-/* INFORMATIVNE STRANICE: Kontakt i Uslovi korišćenja */
+/* INFORMATION PAGES: Contact and Terms of Use */
  
 .page_hero,
 .page_section {
@@ -8,7 +8,7 @@
   --page-dark: #4a3728;
   --page-dark-hover: #3d2b1f;
   --page-alert: #a23b2a;
-  --shop-soft: rgba(61, 43, 31, 0.6);   /* boja za putanju (Početna / ...) iz products.css */
+  --shop-soft: rgba(61, 43, 31, 0.6);   /* colour for path (Home/...) from products.cs */
 }
  
 .page_container {
@@ -17,7 +17,7 @@
   padding: 0 clamp(16px, 4vw, 48px);
 }
  
-/* naslovni deo (bez pozadina kao hero na pocetnoj) */
+/* Title (no background as initial hero) */
 .page_hero {
   padding: clamp(28px, 4vw, 48px) 0 clamp(36px, 5vw, 64px);
   background-color: #f1e4dc;
@@ -236,7 +236,7 @@
   border-color: var(--color-text);
 }
  
-/* crveni okvir tek kad korisnik pogresno popuni polje i napusti ga */
+/* red frame only when the user has filled in the wrong box and left it */
 .contact_field input:user-invalid,
 .contact_field textarea:user-invalid {
   border-color: var(--page-alert);
@@ -266,7 +266,7 @@
   outline-offset: 3px;
 }
  
-/* poruka posle slanja */
+/* Post-message */
 .contact_success {
   padding: clamp(16px, 3vw, 32px) 0;
   text-align: center;
@@ -283,7 +283,7 @@
   color: var(--page-soft);
 }
  
-/* mapa preko cele sirine */
+/* map across the entire Siren */
 .contact_map {
   height: clamp(280px, 32vw, 420px);
   background-color: #f1e4dc;
@@ -294,12 +294,12 @@
   height: 100%;
   display: block;
   border: 0;
-  filter: grayscale(0.35) sepia(0.15);   /* mapa malo prigusena da se uklopi u boje sajta */
+  filter: grayscale(0.35) sepia(0.15);   /* a map slightly muted to fit into the site colours */
 }
  
  
 /* ===========================
-   USLOVI KORIŠĆENJA
+   CONDITIONS OF USE
    =========================== */
 .terms_layout {
   display: grid;
@@ -308,7 +308,7 @@
   align-items: start;
 }
  
-/* sadrzaj levo - prati skrol */
+/* content left - follow the scrutiny */
 .terms_toc {
   position: sticky;
   top: calc(var(--header-height) + 24px);
@@ -346,7 +346,7 @@
   transition: color 0.15s;
 }
  
-/* brojevi 01, 02... ispred linkova */
+/* numbers 01, 02... in front of links */
 .terms_toc a::before {
   content: counter(toc, decimal-leading-zero);
   font-size: 12px;
@@ -366,7 +366,7 @@
   padding: 0 0 32px;
   margin-bottom: 32px;
   border-bottom: 1px solid var(--page-line);
-  scroll-margin-top: calc(var(--header-height) + 24px);   /* naslov se ne sakrije ispod headera */
+  scroll-margin-top: calc(var(--header-height) + 24px);   /* The title is not hidden under the header */
 }
  
 .terms_section:last-child {
@@ -428,7 +428,7 @@
     grid-template-columns: 1fr;
   }
  
-  /* na telefonu sadrzaj vise ne prati skrol, stoji iznad teksta */
+  /* On the phone content no longer follows the scrutiny, standing above the text */
   .terms_toc {
     position: static;
   }
@@ -455,7 +455,7 @@
 }
 
 /* ===========================
-   PORUKA PREKO CELE STRANICE (npr. 403 - Pristup odbijen)
+   Message across the page (e.g. 403 - Access denied)
    =========================== */
 .page_message {
   max-width: 560px;
@@ -478,10 +478,10 @@
 
 
 /* ===========================
-   DOSTAVA I POVRAT
+   DELIVERY AND RETURN
    =========================== */
 
-/* cetiri kartice "ukratko" na vrhu */
+/* Four cards "short" on top */
 .delivery_highlights {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -532,7 +532,7 @@
   color: var(--page-soft);
 }
 
-/* tabela sa cenom dostave */
+/* the delivery price table */
 .delivery_table {
   width: 100%;
   max-width: 460px;
@@ -572,7 +572,7 @@
   color: var(--page-accent);
 }
 
-/* koraci sa brojem u krugu (povrat, status porudzbine) */
+/* steps with number in a circle (return, order status) */
 .delivery_steps {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -620,13 +620,13 @@
   color: var(--page-soft);
 }
 
-/* status porudzbine: krugovi su svetli, kao oznake statusa u "Moje porudzbine" */
+/* Order status: Circles are bright, as status labels in "My Orders" */
 .delivery_status li::before {
   color: var(--page-accent);
   background-color: #f1e4dc;
 }
 
-/* kutija "Imate pitanje?" na dnu */
+/* Box "Do you have a question?" at the bottom */
 .delivery_help {
   display: flex;
   flex-wrap: wrap;
@@ -688,7 +688,7 @@
 }
 
 @media (max-width: 560px) {
-  /* kartice ostaju dve u redu, samo manje */
+  /* cards remain two in order, only less */
   .delivery_highlights {
     gap: 10px;
   }
@@ -711,7 +711,7 @@
     font-size: 13px;
   }
 
-  /* koraci jedan ispod drugog, broj levo od teksta */
+  /* steps below each other, number left of text */
   .delivery_steps {
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;

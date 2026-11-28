@@ -6,7 +6,7 @@
             Discover our spring collection, inspired by
             natural tones and timeless silhouettes.
         </p>
-        <a href="<?= FILE_INDEX ?>?modul=proizvodi&amp;kategorija=nova-kolekcija" class="home_btn">Explore the collection</a>
+        <a href="<?= FILE_INDEX ?>?modul=proizvodi" class="home_btn">Explore the collection</a>
     </div>
 
     <div class="home_hero_image">
@@ -40,7 +40,7 @@
 </section>
 
 
-<!-- IZDVOJENI MODELI - 4 najnovija proizvoda iz baze (model-home.php) -->
+<!-- Featured products from the home page query -->
 <?php if (!empty($_output['featured'])): ?>
 <section class="home_section" aria-labelledby="featured-title">
     <div class="home_container">
@@ -56,10 +56,10 @@
                         </div>
                         <div class="product_card_info">
                             <h3 class="product_card_name"><?= htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8') ?></h3>
-                            <p class="product_card_price"><?= number_format((float) $item['price'], 0, ',', '.') ?> RSD</p>
+                            <p class="product_card_price"><?= number_format((float) $item['price'], 0, '.', ',') ?> RSD</p>
                         </div>
                     </a>
-                    <!-- srce - dodaje u omiljeno / uklanja iz omiljenog -->
+                    <!-- heart - add to your favorite / remove from your favorite -->
                     <?php $favoriteItem = $item; include(DIR_VIEW . 'omiljeno/favorite-button.php'); ?>
                 </article>
             <?php endforeach; ?>

@@ -19,6 +19,4 @@ Web Store is my personal portfolio project. It is an English-language fashion e-
 
 The database connection in `index.php` uses the default local XAMPP settings. The schema includes a demo administrator account for local testing.
 
-## Translation status
-
-The English translation is in progress. Some storefront and administration screens, product descriptions and names, and the original project documentation still contain Serbian.
+See [the project documentation](dokumentacija/PROJECT.md) for the architecture, database model, and application workflows.

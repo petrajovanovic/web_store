@@ -1,4 +1,4 @@
-/* OMILJENO - srca na karticama i stranici proizvoda, poruka na dnu ekrana i stranica Omiljeno */
+/* Favorite - hearts on cards and product page, message at the bottom of the screen and page Favourite */
 
 
 /* ===========================
@@ -8,7 +8,7 @@
   margin: 0;
 }
 
-/* srce je SVG (a ne slika), da bi moglo da se popuni bojom kad je proizvod u omiljenom */
+/* the heart is SVG (and not an image) so it can be filled in with color when the product is in your favorite */
 .favorite_btn svg,
 .favorite_remove svg {
   display: block;
@@ -20,7 +20,7 @@
   transition: fill 0.2s, stroke 0.2s, transform 0.2s;
 }
 
-/* srce u uglu kartice (beli krug je iz home.css - .product_card_like) */
+/* heart in the corner of the card (white circle is from home.css - .product_card_like) */
 .product_card_like {
   box-shadow: 0 1px 4px rgba(61, 43, 31, 0.12);
   transition: background-color 0.15s;
@@ -40,7 +40,7 @@
   height: 16px;
 }
 
-/* srce pored "Dodaj u korpu" na stranici proizvoda (okvir je iz product.css - .product_like) */
+/* the heart next to "Add to basket" on the product page (frame is from product.css - .product_like) */
 .product_like svg {
   width: 20px;
   height: 20px;
@@ -50,7 +50,7 @@
   transform: scale(1.12);
 }
 
-/* proizvod je u omiljenom - popunjeno srce */
+/* product is in your favorite - filled heart */
 .favorite_btn[aria-pressed="true"] svg {
   fill: #7a5137;
   stroke: #7a5137;
@@ -58,7 +58,7 @@
 
 
 /* ===========================
-   PORUKA NA DNU EKRANA (pravi je public/js/favorites.js)
+   EQUAL DETAIL (public/js/favorites.js)
    =========================== */
 .favorite_toast {
   position: fixed;
@@ -94,7 +94,7 @@
 
 
 /* ===========================
-   STRANICA OMILJENO
+   PAGE Favourites
    =========================== */
 .favorites_head {
   display: flex;
@@ -115,7 +115,7 @@
   color: var(--shop-soft);
 }
 
-/* poruka posle radnje ("Proizvod je dodat u korpu. Pogledaj korpu") */
+/* post-action message ("Product is added to the basket. View the basket") */
 .favorites_notice {
   display: flex;
   flex-wrap: wrap;
@@ -140,7 +140,7 @@
   border-left-color: #a23b2a;
 }
 
-/* mreza kartica */
+/* tab grid */
 .favorites_grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -152,7 +152,7 @@
   flex-direction: column;
 }
 
-/* slika je uvek uspravna 3:4 - i kod nedostupnog proizvoda, koji nema link oko slike */
+/* the image is always upright 3:4 - and for the unavailable product, which has no link around the image */
 .favorite_card .product_card_image img {
   display: block;
   width: 100%;
@@ -193,7 +193,7 @@
   height: 12px;
 }
 
-/* izbor velicine + "Dodaj u korpu" - uvek na dnu kartice */
+/* selection of size + "Add to basket" - always at the bottom of the card */
 .favorite_cart {
   display: grid;
   gap: 8px;
@@ -224,7 +224,7 @@
   border-color: var(--color-text);
 }
 
-/* crveni okvir ako se klikne "Dodaj u korpu" bez izabrane velicine */
+/* red frame if you click "Add to basket" without the selected size */
 .favorite_cart select:user-invalid {
   border-color: #a23b2a;
 }
@@ -260,7 +260,7 @@
   color: var(--shop-soft);
 }
 
-/* kanta u uglu kartice */
+/* a bucket in the corner of the card */
 .favorite_remove svg {
   width: 16px;
   height: 16px;
@@ -274,7 +274,7 @@
   stroke: #a23b2a;
 }
 
-/* proizvod koji je admin uklonio iz prodavnice */
+/* product removed by admin from the store */
 .favorite_card.is-unavailable .product_card_image img,
 .favorite_card.is-unavailable .product_card_name,
 .favorite_card.is-unavailable .product_card_price,
@@ -282,7 +282,7 @@
   opacity: 0.5;
 }
 
-/* prazna lista */
+/* empty list */
 .favorites_empty_icon {
   display: inline-flex;
   align-items: center;
@@ -303,7 +303,7 @@
   stroke-linejoin: round;
 }
 
-/* tekst samo za citace ekrana (naziv polja za velicinu) */
+/* text for screen quotes only (name of the size field) */
 .favorite_sr_only {
   position: absolute;
   width: 1px;

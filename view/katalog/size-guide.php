@@ -4,18 +4,18 @@
 <dialog class="size_guide" id="size-guide" aria-labelledby="size-guide-title">
   <div class="size_guide_inner">
     <div class="size_guide_head">
-        <h2 id="size-guide-title">Tabela veličina</h2>
-        <button type="button" class="size_guide_close" data-size-guide-close aria-label="Zatvori">&times;</button>
+        <h2 id="size-guide-title">Size guide</h2>
+        <button type="button" class="size_guide_close" data-size-guide-close aria-label="Close">&times;</button>
     </div>
-    <p class="size_guide_note">Mere su u centimetrima. Ako ste između dve veličine, preporučujemo veću.</p>
+    <p class="size_guide_note">Measurements are in centimeters. If you are between sizes, choose the larger size.</p>
     <table class="size_guide_table">
         <thead>
             <tr>
-                <th scope="col">Veličina</th>
+                <th scope="col">Size</th>
                 <th scope="col">EU</th>
-                <th scope="col">Grudi</th>
-                <th scope="col">Struk</th>
-                <th scope="col">Kukovi</th>
+                <th scope="col">Bust</th>
+                <th scope="col">Waist</th>
+                <th scope="col">Hips</th>
             </tr>
         </thead>
         <tbody>

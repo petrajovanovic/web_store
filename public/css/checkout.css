@@ -1,4 +1,4 @@
-/* Stilovi važe samo za poručivanje, bez promene ostalih formi na sajtu. */
+/* Styles only apply to ordering, without changing other forms on the site. */
 .checkout { padding: 40px 20px 70px; background: var(--color-background); }
 .checkout_container { max-width: 1240px; margin: auto; }
 .checkout h1, .checkout h2, .checkout legend { font-family: "Playfair Display", Georgia, serif; font-weight: 400; }
@@ -30,7 +30,7 @@
 .checkout_unavailable { color: #a23b2a; }
 .checkout .btn { display: inline-flex; justify-content: center; text-align: center; text-decoration: none; width: 100%; cursor: pointer; }
 .checkout .btn:disabled { opacity: .5; cursor: not-allowed; }
-/* Istorija koristi iste kartice i boje kao pregled porudžbine. */
+/* History uses the same cards and colors as the order review. */
 .order_history { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .order_history_card { margin: 0; }
 .order_history_head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 24px; }

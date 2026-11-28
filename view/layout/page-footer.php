@@ -40,9 +40,9 @@
         <nav class="footer_column" aria-label="Shop">
           <h3 class="footer_header">Shopping</h3>
           <ul class="footer_links">
-<li><a href="<?= FILE_INDEX ?>?modul=proizvodi">New collection</a></li>
-<li><a href="<?= FILE_INDEX ?>?modul=proizvodi&amp;kategorija=skirts-and-dresses">All dresses</a></li>
-<li><a href="<?= FILE_INDEX ?>?modul=proizvodi&amp;kategorija=accessories">Accessories</a></li>
+<li><a href="<?= FILE_INDEX ?>?module=products">New collection</a></li>
+<li><a href="<?= FILE_INDEX ?>?module=producers&amp;category=skirts-and-dresses">All dresses</a></li>
+<li><a href="<?= FILE_INDEX ?>?module=products&amp;category=accessories">Accessories</a></li>
 <li><a href="#vodic-za-velicine" data-size-guide>Size guide</a></li>          </ul>
         </nav>
 
@@ -51,7 +51,7 @@
           <h3 class="footer_header">Help</h3>
           <ul class="footer_links">
             <li><a href="<?= FILE_INDEX ?>?modul=kontakt">Contact</a></li>
-            <li><a href="<?= FILE_INDEX ?>?modul=dostava-i-povrat">Shipping and returns</a></li>
+            <li><a href="<?= FILE_INDEX ?>?module=delivery-and-return">Shipping and returns</a></li>
             <li><a href="<?= FILE_INDEX ?>?modul=cesta-pitanja">Frequently asked questions</a></li>
             <li><a href="<?= FILE_INDEX ?>?modul=uslovi-koriscenja">Terms of use</a></li>          </ul>
         </nav>

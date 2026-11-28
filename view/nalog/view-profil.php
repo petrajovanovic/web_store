@@ -24,16 +24,16 @@ $addressForm = $_output['address_form'];
             <dl class="profile_details">
                 <?php foreach ($_output['profile_fields'] as $name => $settings): ?>
                     <dt><?= $e($settings['label']) ?></dt>
-                    <dd><?= $e($profile[$name] ?? 'Nije unet') ?></dd>
+                    <dd><?= $e($profile[$name] ?? 'Not provided') ?></dd>
                 <?php endforeach; ?>
 
-                <dt>Adresa</dt>
+                <dt>Address</dt>
                 <dd>
                     <?php if ($profile['street_name'] !== null): ?>
                         <?= $e($profile['street_name']) ?> <?= $e($profile['number']) ?>,
                         <?= $e($profile['postal_code']) ?> <?= $e($profile['city_name']) ?>
                     <?php else: ?>
-                        Nije uneta
+                        Not provided
                     <?php endif; ?>
                 </dd>
             </dl>
@@ -43,7 +43,7 @@ $addressForm = $_output['address_form'];
                     data-profile-toggle="profile-form"
                     aria-expanded="<?= $_output['profile_form_open'] ? 'true' : 'false' ?>"
                     aria-controls="profile-form">
-                Izmeni podatke
+                Edit profile
             </button>
 
             <form class="auth_form profile_edit_form"
@@ -68,26 +68,26 @@ $addressForm = $_output['address_form'];
                 <?php endforeach; ?>
 
                 <fieldset class="profile_address_fields">
-                    <legend>Adresa (opciono)</legend>
-                    <p>Za unos adrese popuni ulicu, broj i mesto. Za uklanjanje adrese isprazni sva njena polja.</p>
+                    <legend>Address (optional)</legend>
+                    <p>For the address entry fill in the street, number and place. To remove the address, empty all its fields.</p>
 
                     <div class="form_group">
-                        <label for="street_name">Ulica</label>
+                        <label for="street_name">Street</label>
                         <input type="text" id="street_name" name="street_name"
                                maxlength="70" autocomplete="address-line1"
                                value="<?= $e($addressForm['street_name']) ?>">
                     </div>
 
                     <div class="form_group">
-                        <label for="street_number">Broj</label>
+                        <label for="street_number">Number</label>
                         <input type="text" id="street_number" name="street_number"
                                maxlength="8" value="<?= $e($addressForm['street_number']) ?>">
                     </div>
 
                     <div class="form_group" id="existing-city-group" <?= $_output['manual_city'] ? 'hidden' : '' ?>>
-                        <label for="city_choice">Mesto</label>
+                        <label for="city_choice">City</label>
                         <input type="text" id="city_choice" name="city_choice"
-                               list="city-options" placeholder="Počni da kucaš naziv mesta"
+                               list="city-options" placeholder="Start typing the name of the place"
                                autocomplete="off" value="<?= $e($addressForm['city_choice']) ?>"
                                <?= $_output['manual_city'] ? 'disabled' : '' ?>>
                         <datalist id="city-options">
@@ -100,39 +100,39 @@ $addressForm = $_output['address_form'];
                     <label class="profile_other_city">
                         <input type="checkbox" id="other_city" name="other_city" value="1"
                                <?= $_output['manual_city'] ? 'checked' : '' ?>>
-                        Moje mesto nije na listi
+                        My city is not listed
                     </label>
 
                     <fieldset class="profile_new_city" id="new-city-fields"
                               <?= $_output['manual_city'] ? '' : 'hidden disabled' ?>>
-                        <legend>Unesi svoje mesto</legend>
+                        <legend>Enter your city</legend>
 
                         <div class="form_group">
-                            <label for="new_city_name">Naziv mesta</label>
+                            <label for="new_city_name">City name</label>
                             <input type="text" id="new_city_name" name="new_city_name"
                                    maxlength="30" autocomplete="address-level2"
                                    value="<?= $e($addressForm['new_city_name']) ?>">
                         </div>
 
                         <div class="form_group">
-                            <label for="new_postal_code">Poštanski broj</label>
+                            <label for="new_postal_code">Postal code</label>
                             <input type="text" id="new_postal_code" name="new_postal_code"
                                    inputmode="numeric" pattern="[0-9]{5}" maxlength="5"
-                                   autocomplete="postal-code" title="Unesi poštanski broj od pet cifara"
+                                   autocomplete="postal-code" title="Enter a five-digit postal code"
                                    value="<?= $e($addressForm['new_postal_code']) ?>">
                         </div>
                     </fieldset>
                 </fieldset>
 
-                <button type="submit" class="btn">Sačuvaj podatke</button>
+                <button type="submit" class="btn">Save changes</button>
             </form>
 
             <div class="profile_password_section">
-                <!-- Postojeći profile.js otvara i ovu formu preko data-profile-toggle. -->
+                <!-- Existing profiles.js also opens this form over data-profile-toggle. -->
                 <button type="button" class="profile_address_toggle"
                         data-profile-toggle="password-form"
                         aria-expanded="<?= $_output['password_form_open'] ? 'true' : 'false' ?>"
-                        aria-controls="password-form">Promeni lozinku</button>
+                        aria-controls="password-form">Change Password</button>
 
                 <form id="password-form" class="auth_form profile_edit_form"
                       method="post" action="<?= FILE_INDEX ?>?modul=profil"
@@ -140,21 +140,21 @@ $addressForm = $_output['address_form'];
                     <input type="hidden" name="action" value="change_password">
                     <input type="hidden" name="password_token" value="<?= $e($_SESSION['password_token']) ?>">
                     <div class="form_group">
-                        <label for="current-password">Stara lozinka</label>
+                        <label for="current-password">Current password</label>
                         <input type="password" id="current-password" name="current_password"
                                autocomplete="current-password" required>
                     </div>
                     <div class="form_group">
-                        <label for="new-password">Nova lozinka</label>
+                        <label for="new-password">New Password</label>
                         <input type="password" id="new-password" name="new_password"
                                autocomplete="new-password" minlength="8" maxlength="72" required>
                     </div>
                     <div class="form_group">
-                        <label for="new-password-confirm">Ponovi novu lozinku</label>
+                        <label for="new-password-confirm">Confirm new password</label>
                         <input type="password" id="new-password-confirm" name="new_password_confirm"
                                autocomplete="new-password" minlength="8" maxlength="72" required>
                     </div>
-                    <button type="submit" class="btn">Sačuvaj lozinku</button>
+                    <button type="submit" class="btn">Save password</button>
                 </form>
             </div>
         <?php endif; ?>

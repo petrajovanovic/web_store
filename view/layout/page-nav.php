@@ -5,7 +5,7 @@
                 <img src="<?= DIR_PUBLIC_IMAGES ?>braon_logo.svg" alt="Logo">
             </a>
 
-            <!-- responsive meni - vidi se samo na mobilnim uredjajima -->
+            <!-- respond to menu - see only on mobile devices -->
             <input type="checkbox" id="menu_check" class="menu_check" aria-label="Open menu">
             <label for="menu_check" class="hamburger" aria-hidden="true">
                 <span></span>
@@ -26,8 +26,7 @@
             </nav>
 
             <div class="icons">
-            <!-- pretraga: dok se kuca prikazuju se predlozi (public/js/search.js),
-        a Enter vodi na stranicu sa proizvodima i filterima -->
+            <!-- Live search suggests products as the user types. Enter opens the catalog. -->
             <form class="header_search_form" action="<?= FILE_INDEX ?>" method="get" role="search">
             <input type="hidden" name="modul" value="proizvodi">
             <input type="search" class="header_search" name="q"
@@ -50,8 +49,8 @@
                     <?php endif; ?>
 
                     <ul class="account_dropdown">
-                        <?php if ($isLoggedIn): //ako je korisnik ulogovan prikazuju mu se odjava i moj profil?>
-                            <?php if (($_SESSION['user_role'] ?? '') === 'admin'): // link vidi samo admin (zastita je u common_require_admin) ?>
+                        <?php if ($isLoggedIn): //if the user is logged in, he/ she is logged out and my profile?>
+                            <?php if (($_SESSION['user_role'] ?? '') === 'admin'): // link only see admin (protection is in common_require_admin) ?>
                                 <li>
                                     <a href="<?= FILE_INDEX ?>?modul=admin">Admin dashboard</a>
                                 </li>
@@ -77,11 +76,11 @@
                     </ul>
                 </div>
 
-                <!-- Klik na srce otvara stranicu Favorites (gost se prvo prijavljuje). -->
+                <!-- Clicking on the heart opens the favorites page (a guest logs in first). -->
                 <a href="<?= FILE_INDEX ?>?modul=omiljeno" class="icon" title="Favorites" aria-label="Favorites">
                     <img src="<?= DIR_PUBLIC_IMAGES ?>like.png" alt="">
                 </a>
-                <!-- Klik na ikonicu otvara modul korpa. -->
+                <!-- Clicking on the icon opens the basket module. -->
                 <a href="<?= FILE_INDEX ?>?modul=korpa"
                     class="icon"
                     title="My cart"

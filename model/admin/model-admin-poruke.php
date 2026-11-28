@@ -1,7 +1,7 @@
 <?php
 // Admin - poruke poslate preko kontakt forme (?modul=admin-poruke):
-// brojevi na vrhu, pretraga, filter po temi, sortiranje i stranicenje. Parametri stizu iz URL-a ($_GET).
-// Stranica samo prikazuje poruke - nista se ne menja u bazi.
+// numbers at the top, search, filter by topic, sorting and page. Parameters are coming from a URL ($_GET).
+// The page just shows messages - nothing changes in the database.
 
 // Zastita: dalje prolazi samo admin.
 if (!common_require_admin($_db, $_output)) {
@@ -12,24 +12,24 @@ $_output['page_title'] = 'Messages - Admin';
 $_output['template_name'] = DIR_VIEW . 'admin/view-admin-poruke.php';
 $_output['admin_page'] = 'poruke';
 
-$perPage = 10; // broj poruka po stranici
+$perPage = 10; // number of messages per page
 
-// teme poruka - isti kljucevi kao u model-kontakt.php (u bazi se cuva kljuc, ovde je tekst za prikaz)
+// Message themes - same keys as model-contact.php (base is held key, here is text to display)
 $subjects = [
-    'porudzbina' => 'Pitanje o porudžbini',
-    'proizvod'   => 'Pitanje o proizvodu',
-    'povrat'     => 'Zamena ili povrat',
+    'porudzbina' => 'Order inquiry',
+    'proizvod'   => 'Product inquiry',
+    'povrat'     => 'Exchange or return',
     'saradnja'   => 'Saradnja',
     'ostalo'     => 'Ostalo',
 ];
 
-// sortiranje: kljuc ide u URL, a SQL je napisan ovde (tekst iz URL-a nikad ne ide direktno u SQL)
+// sort: key goes to URL, and SQL is written here (text from URL never goes directly to SQL)
 $sortOptions = [
     'najnovije'  => ['label' => 'Newest',  'sql' => 'm.`created_at` DESC, m.`id` DESC'],
-    'najstarije' => ['label' => 'Najstarije', 'sql' => 'm.`created_at` ASC, m.`id` ASC'],
+    'najstarije' => ['label' => 'Oldest first', 'sql' => 'm.`created_at` ASC, m.`id` ASC'],
 ];
 
-// Pravi adresu ove stranice sa zadatim parametrima (za stranicenje u view-u).
+// The actual address of this page with the specified parameters (for the page in the view).
 function admin_messages_url($query)
 {
     return FILE_INDEX . '?' . http_build_query(['modul' => 'admin-poruke'] + $query);
@@ -44,12 +44,12 @@ $_output['page'] = 1;
 $_output['total_pages'] = 1;
 $_output['per_page'] = $perPage;
 
-// 1. citanje parametara iz URL-a (prihvatamo samo poznate vrednosti)
+// 1. Reading parameters from a URL (accepting only known values)
 $searchText = common_search_text($_GET['q'] ?? '');
 
 $subject = $_GET['tema'] ?? '';
 if (!is_string($subject) || !isset($subjects[$subject])) {
-    $subject = '';   // sve teme
+    $subject = '';   // all subjects
 }
 
 $sort = $_GET['sort'] ?? 'najnovije';
@@ -61,7 +61,7 @@ $page = filter_input(INPUT_GET, 'strana', FILTER_VALIDATE_INT, ['options' => ['m
 $page = is_int($page) ? $page : 1;
 
 try {
-    // 2. brojevi za kartice (COALESCE - kad nema nijedne poruke, SUM vraca NULL, a mi zelimo 0)
+    // 2. numbers for cards (COALEACE - when there are no messages, SUM returns NULL, and we want 0)
     $_output['stats'] = common_fetch_all(
         $_db,
         "SELECT COUNT(*)                                                      AS `total`,
@@ -93,14 +93,14 @@ try {
 
     $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
 
-    // 4. ukupan broj za izabrane filtere (za stranicenje)
+    // 4. Total number for selected filters (for site)
     $total = (int) common_fetch_all($_db, "SELECT COUNT(*) AS `total` FROM `contact_message` m {$whereSql}", $types, $params)[0]['total'];
     $totalPages = max(1, (int) ceil($total / $perPage));
     $page = min($page, $totalPages);
     $offset = ($page - 1) * $perPage;
 
-    // 5. poruke za trenutnu stranicu
-    //    LEFT JOIN - poruka se prikazuje i kad ju je poslao gost (user_id je NULL)
+    // 5. messages for the current page
+    //    LEFT JOIN - message is displayed when guest sent it (user_id is NULL)
     $_output['messages'] = common_fetch_all(
         $_db,
         "SELECT m.`id`, m.`name`, m.`email`, m.`subject`, m.`message`, m.`user_id`, m.`created_at`,
@@ -118,10 +118,10 @@ try {
     $_output['page'] = $page;
     $_output['total_pages'] = $totalPages;
 } catch (mysqli_sql_exception $error) {
-    $_output['app_errors'][] = 'Poruke trenutno nije moguće prikazati.';
+    $_output['app_errors'][] = 'The message could not be displayed at the moment.';
 }
 
-// 6. izabrani filteri - za formu i za linkove stranicenja
+// 6. selected filters - for form and link pages
 $_output['search_text'] = $searchText;
 $_output['subject'] = $subject;
 $_output['sort'] = $sort;

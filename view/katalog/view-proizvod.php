@@ -1,17 +1,17 @@
 <?php
-// kraca funkcija za bezbedan ispis teksta u HTML
+// shortcut function for secure text printing in HTML
 $e = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
  
 $item = $_output['item'];
 $colorName = mb_convert_case($item['color_name'], MB_CASE_TITLE, 'UTF-8');
-$price = number_format((float) $item['price'], 0, ',', '.');
-// da li je ovaj proizvod u omiljenom prijavljenog korisnika
+$price = number_format((float) $item['price'], 0, '.', ',');
+// is this product in your favorite registered user
 $isFavorite = in_array((int) $item['id'], $_output['favorite_ids'] ?? [], true);
 ?>
 <section class="product">
     <div class="product_container">
  
-        <!-- putanja: Pocetna / Kategorija / Proizvod -->
+        <!-- route: Home / Category / Product -->
         <nav class="shop_breadcrumb" aria-label="Breadcrumb">
             <a href="<?= FILE_INDEX ?>">Home</a>
             <span aria-hidden="true">/</span>
@@ -30,7 +30,7 @@ $isFavorite = in_array((int) $item['id'], $_output['favorite_ids'] ?? [], true);
                 <?php endif; ?>
             </div>
  
-            <!-- PODACI - desna strana -->
+            <!-- INFORMATION - Right -->
             <div class="product_info">
                 <h1 class="product_title"><?= $e($item['name']) ?></h1>
                 <p class="product_price"><?= $price ?> RSD</p>
@@ -42,7 +42,7 @@ $isFavorite = in_array((int) $item['id'], $_output['favorite_ids'] ?? [], true);
                           style="--swatch: <?= $e($item['color_hex'] ?: common_color_hex($item['color_name'])) ?>" aria-hidden="true"></span>
                 </div>
  
-                <!-- forma za dodavanje u korpu -->
+                <!-- form to be added to the basket -->
                 <form class="product_form" id="add-to-cart" method="post" action="<?= FILE_INDEX ?>?modul=korpa-dodaj" 
                 data-logged-in="<?= isset($_SESSION['user_id']) ? '1' : '0' ?>"
                 data-login-url="<?= FILE_INDEX ?>?modul=login"
@@ -63,7 +63,7 @@ $isFavorite = in_array((int) $item['id'], $_output['favorite_ids'] ?? [], true);
                                 <?php $inStock = (int) $size['in_stock']; ?>
                                 <label class="size_option<?= $inStock === 0 ? ' is-sold-out' : '' ?>"
                                        title="<?= $inStock === 0 ? 'Sold out' : 'Size ' . $e($size['name']) ?>">
-                                    <!-- value je item_size.id - to se salje u korpu -->
+                                    <!-- value is item_size.id - this is sent to the wastebin -->
                                     <input type="radio" name="item_size_id" value="<?= (int) $size['id'] ?>"
                                            data-size="<?= $e($size['name']) ?>" data-stock="<?= $inStock ?>"
                                            <?= $inStock === 0 ? 'disabled' : '' ?>>
@@ -72,10 +72,10 @@ $isFavorite = in_array((int) $item['id'], $_output['favorite_ids'] ?? [], true);
                             <?php endforeach; ?>
                         </div>
  
-                        <!-- ovde JavaScript upisuje poruku o stanju za izabranu velicinu -->
+                        <!-- JavaScript saves the status message for the selected size -->
                         <p class="product_stock" id="stock-note" aria-live="polite"></p>
  
-                        <!-- data-size-guide otvara zajednicku tabelu velicina (view/size-guide.php + public/js/size-guide.js) -->
+                        <!-- data-size-guide opens a common size table (view/size-guide.php + public/js/size-guide.js) -->
                         <button type="button" class="product_link" data-size-guide>Size guide</button>
                     </fieldset>
  
@@ -87,11 +87,10 @@ $isFavorite = in_array((int) $item['id'], $_output['favorite_ids'] ?? [], true);
                         </div>
  
                         <button type="submit" class="product_add" <?= $_output['is_sold_out'] ? 'disabled' : '' ?>>
-                            <?= $_output['is_sold_out'] ? 'Sold out' : 'Dodaj u korpu' ?>
+                            <?= $_output['is_sold_out'] ? 'Sold out' : 'Add to cart' ?>
                         </button>
  
-                        <!-- srce: dugme je ovde (pored "Dodaj u korpu"), a forma za omiljeno je ispod forme za korpu.
-                             Atribut form="favorite-main" povezuje dugme sa tom formom (forma ne sme biti unutar druge forme). -->
+                        <!-- The favorite button submits its separate form below the cart form. -->
                         <button type="submit" form="favorite-main" class="product_like favorite_btn"
                                 data-favorite-item="<?= (int) $item['id'] ?>" data-favorite-name="<?= $e($item['name']) ?>"
                                 aria-pressed="<?= $isFavorite ? 'true' : 'false' ?>"
@@ -103,7 +102,7 @@ $isFavorite = in_array((int) $item['id'], $_output['favorite_ids'] ?? [], true);
                         </button>
                     </div>
  
-                    <!-- poruka ako korisnik klikne "Dodaj u korpu" bez izabrane velicine -->
+                    <!-- message if user clicks "Add to basket" without a selected size -->
                     <p class="product_error" id="form-error" role="alert" hidden></p>
                     <?php if ($_output['cart_error'] !== ''): ?>
                         <p class="product_error" role="alert">
@@ -118,7 +117,7 @@ $isFavorite = in_array((int) $item['id'], $_output['favorite_ids'] ?? [], true);
                     <?php endif; ?>
                 </form>
 
-                <!-- forma za omiljeno (dugme sa srcem je gore, pored "Dodaj u korpu") -->
+                <!-- form for favorite (the button with the heart is up next to "Add to basket") -->
                 <form id="favorite-main" class="favorite_form" method="post" action="<?= FILE_INDEX ?>?modul=omiljeno-izmeni" data-favorite-form>
                     <input type="hidden" name="favorites_token" value="<?= $e(favorites_token()) ?>">
                     <input type="hidden" name="item_id" value="<?= (int) $item['id'] ?>">
@@ -150,7 +149,7 @@ $isFavorite = in_array((int) $item['id'], $_output['favorite_ids'] ?? [], true);
             </div>
         </div>
  
-        <!-- SLICNI PROIZVODI -->
+        <!-- Similar products -->
         <?php if (!empty($_output['related'])): ?>
             <section class="product_related" aria-labelledby="related-title">
                 <h2 id="related-title" class="home_section_title">You may also like</h2>
@@ -163,10 +162,10 @@ $isFavorite = in_array((int) $item['id'], $_output['favorite_ids'] ?? [], true);
                                 </div>
                                 <div class="product_card_info">
                                     <h3 class="product_card_name"><?= $e($related['name']) ?></h3>
-                                    <p class="product_card_price"><?= number_format((float) $related['price'], 0, ',', '.') ?> RSD</p>
+                                    <p class="product_card_price"><?= number_format((float) $related['price'], 0, '.', ',') ?> RSD</p>
                                 </div>
                             </a>
-                            <!-- srce - dodaje u omiljeno / uklanja iz omiljenog -->
+                            <!-- heart - add to your favorite / remove from your favorite -->
                             <?php $favoriteItem = $related; include(DIR_VIEW . 'omiljeno/favorite-button.php'); ?>
                         </article>
                     <?php endforeach; ?>

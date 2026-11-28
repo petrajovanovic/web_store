@@ -1,11 +1,11 @@
-/* STRANICA JEDNOG PROIZVODA (modul=proizvod) */
+/* PAGE OF ONE PRODUCT (module=product) */
  
 .product {
   --product-bg: #fdf4ef;
   --product-line: #e6dcd5;
   --product-soft: rgba(61, 43, 31, 0.65);
-  --product-accent: #7a5137;          /* braon za cenu i linkove */
-  --product-dark: #4a3728;            /* ista braon kao footer - dugme "Dodaj u korpu" */
+  --product-accent: #7a5137;          /* brown for price and links */
+  --product-dark: #4a3728;            /* Same brown as the footer - button "Add to basket" */
   --product-dark-hover: #3d2b1f;
   --product-alert: #a23b2a;
  
@@ -19,7 +19,7 @@
   padding: 0 clamp(16px, 4vw, 48px);
 }
  
-/* slika levo, podaci desno */
+/* image to left, data to right */
 .product_layout {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
@@ -31,7 +31,7 @@
  
 /* SLIKA */
 .product_media {
-  position: sticky;                   /* slika ostaje vidljiva dok se skroluje opis */
+  position: sticky;                   /* Image remains visible while scrolling description */
   top: calc(var(--header-height) + 24px);
   background-color: #f1e4dc;
 }
@@ -49,7 +49,7 @@
 }
  
  
-/* NASLOV I CENA */
+/* TITLE AND PRICE */
 .product_title {
   margin: 0 0 12px;
   font-family: "Playfair Display", Georgia, serif;
@@ -66,7 +66,7 @@
 }
  
  
-/* BLOKOVI (boja, velicina) */
+/* BLOCKS (colour, size) */
 .product_block {
   margin: 0 0 28px;
   padding: 0;
@@ -74,7 +74,7 @@
 }
  
 .product_label {
-  float: left;                        /* da legend ne sedi na okviru fieldset-a */
+  float: left;                        /* that the legend does not sit on the fieldset frame */
   width: 100%;
   margin: 0 0 12px;
   padding: 0;
@@ -92,7 +92,7 @@
   font-weight: 400;
 }
  
-/* kruzic boje - osnovni .swatch je u products.css */
+/* circle color - basic .swatch is in products.css */
 .product_swatch {
   display: block;
   width: 30px;
@@ -114,7 +114,7 @@
   cursor: pointer;
 }
  
-/* pravo radio dugme je sakriveno, prikazuje se kockica */
+/* The right radio button is hidden, the cube is displayed */
 .size_option input {
   position: absolute;
   opacity: 0;
@@ -150,7 +150,7 @@
   outline-offset: 2px;
 }
  
-/* rasprodata velicina - precrtana dijagonalnom linijom */
+/* Size sold out - crossed by diagonal line */
 .size_option.is-sold-out {
   cursor: not-allowed;
 }
@@ -166,7 +166,7 @@
 }
  
 .product_stock {
-  min-height: 20px;                   /* da se stranica ne pomera kad se pojavi poruka */
+  min-height: 20px;                   /* the page does not move when the message appears */
   margin: 12px 0 6px;
   font-size: 13px;
   color: var(--product-soft);
@@ -194,7 +194,7 @@
 }
  
  
-/* KOLICINA + DODAJ U KORPU + SRCE */
+/* Quantity + add to basket + heart */
 .product_actions {
   display: flex;
   align-items: stretch;
@@ -236,12 +236,12 @@
   background: none;
   border: none;
   -moz-appearance: textfield;  
-  appearance: textfield;            /* sakriva strelice u Firefox-u */
+  appearance: textfield;            /* hides arrows in Firefox */
 }
  
 .qty input::-webkit-outer-spin-button,
 .qty input::-webkit-inner-spin-button {
-  -webkit-appearance: none;            /* sakriva strelice u Chrome-u */
+  -webkit-appearance: none;            /* hides arrows in Chrome */
   margin: 0;
 }
  
@@ -314,7 +314,7 @@
 }
  
  
-/* OPIS - harmonika (details/summary) */
+/* DESCRIPTION - harmonica (details/summary) */
 .product_details {
   margin-top: 40px;
   border-top: 1px solid var(--product-line);
@@ -331,7 +331,7 @@
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  list-style: none;                   /* sakriva podrazumevani trougao */
+  list-style: none;                   /* hides the default triangle */
   cursor: pointer;
 }
  
@@ -339,7 +339,7 @@
   display: none;
 }
  
-/* strelica desno - okrece se kad je otvoreno */
+/* right arrow - turns when open */
 .product_details summary::after {
   content: "";
   position: absolute;
@@ -379,13 +379,13 @@
 }
  
  
-/* SLICNI PROIZVODI */
+/* Similar products */
 .product_related {
   margin-top: clamp(64px, 8vw, 110px);
 }
  
  
-/* TABELA VELICINA (dialog) */
+/* TABLE OF CONTENTS (dialogue) */
 .size_guide {
   width: min(560px, calc(100vw - 32px));
   padding: 0;
@@ -468,7 +468,7 @@
  
 @media (max-width: 800px) {
   .product_layout {
-    grid-template-columns: 1fr;        /* slika iznad, podaci ispod */
+    grid-template-columns: 1fr;        /* image above, data below */
   }
  
   .product_media {

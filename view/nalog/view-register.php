@@ -8,7 +8,7 @@
             <li><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></li>
         <?php endforeach; ?>
     </ul>
-<?php endif;  //ukoliko se lozinke ne poklapaju izbavuje poruku o gresci ?>
+<?php endif;  //If passwords do not match, save the error message ?>
 
     <form id="register-form" class="auth_form" method="post" action="<?= FILE_INDEX ?>?modul=register">
       <div class="form_group">
@@ -47,7 +47,7 @@
         form.addEventListener('submit', (event) => {
           if (password.value !== passwordConfirm.value) {
           event.preventDefault();
-          passwordConfirm.setCustomValidity('Lozinke se ne poklapaju.');
+          passwordConfirm.setCustomValidity('Passwords do not match.');
           passwordConfirm.reportValidity();
           }
         });

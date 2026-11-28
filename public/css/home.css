@@ -1,14 +1,14 @@
-/* POCETNA STRANICA */
+/* Home */
 
 :root {
-  --home-beige: #f1e4dc;        /* tamnija bez pozadina (hero i izdvojeni modeli) */
-  --home-light: #fdf4ef;        /* svetla pozadina (kategorije) */
-  --home-button: #7a5137;       /* braon dugme */
+  --home-beige: #f1e4dc;        /* Darker without background (hero and separate models) */
+  --home-light: #fdf4ef;        /* Light background (categories) */
+  --home-button: #7a5137;       /* brown button */
   --home-button-hover: #5e3d29;
   --home-card: #ffffff;
 }
 
-/* zajednicki delovi */
+/* Common parts */
 .home_container {
   max-width: var(--content-width);
   margin: 0 auto;
@@ -59,7 +59,7 @@
 /* HERO */
 .home_hero {
   display: grid;
-  grid-template-columns: 2fr 3fr;   /* levo tekst, desno slika (sira) */
+  grid-template-columns: 2fr 3fr;   /* left text, right image (sirie) */
   min-height: clamp(380px, 42vw, 600px);
   background-color: var(--home-beige);
 }
@@ -91,7 +91,7 @@
 .home_hero_image img {
   width: 100%;
   height: 100%;
-  object-fit: cover;          /* slika popuni prostor bez razvlacenja */
+  object-fit: cover;          /* image fills space without dragging */
   object-position: center top;
   display: block;
 }
@@ -105,7 +105,7 @@
 }
 
 .home_category {
-  position: relative;          /* da bi se natpis pozicionirao preko slike */
+  position: relative;          /* to position the caption over the image */
   display: block;
   aspect-ratio: 1 / 1;         /* kvadrat */
   overflow: hidden;
@@ -120,7 +120,7 @@
 }
 
 .home_category:hover img {
-  transform: scale(1.05);      /* blago uvecanje na hover */
+  transform: scale(1.05);      /* slight zoom in on the hover */
 }
 
 .home_category_label {
@@ -137,7 +137,7 @@
 }
 
 
-/* IZDVOJENI MODELI - kartice proizvoda */
+/* Separate models - product cards */
 .home_products {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -145,7 +145,7 @@
 }
 
 .product_card {
-  position: relative;          /* da bi srce stajalo u uglu */
+  position: relative;          /* to make the heart stand in the corner */
   background-color: var(--home-card);
 }
 
@@ -157,7 +157,7 @@
 
 .product_card_link img {
   width: 100%;
-  aspect-ratio: 3 / 4;         /* uspravna slika */
+  aspect-ratio: 3 / 4;         /* vertical image */
   object-fit: cover;
   display: block;
 }
@@ -204,7 +204,7 @@
 .product_card_link:hover .product_card_name {
   text-decoration: underline;
 }
-/* dugme ispod izdvojenih modela */
+/* button below the separate models */
 .home_section_more {
   margin: clamp(32px, 4vw, 48px) 0 0;
   text-align: center;
@@ -213,13 +213,13 @@
 /* RESPONSIVE */
 @media (max-width: 900px) {
   .home_products {
-    grid-template-columns: repeat(2, 1fr);   /* 2 kartice u redu */
+    grid-template-columns: repeat(2, 1fr);   /* 2 tabs in a row */
   }
 }
 
 @media (max-width: 700px) {
   .home_hero {
-    grid-template-columns: 1fr;              /* tekst iznad, slika ispod */
+    grid-template-columns: 1fr;              /* text above, image below */
   }
 
   .home_hero_image {
@@ -227,7 +227,7 @@
   }
 
   .home_categories {
-    grid-template-columns: 1fr;              /* kategorije jedna ispod druge */
+    grid-template-columns: 1fr;              /* categories below each other */
   }
 
   .home_category {

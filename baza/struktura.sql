@@ -1,6 +1,6 @@
--- Senorita Fashion: konačna šema za uvoz u praznu bazu.
--- Sadrži šifarnike i lokalni demonstracioni admin nalog.
--- Lokalna prijava: admin@senoritafashion.rs / Admin12345
+-- Senorita Fashion: database schema for a fresh installation.
+-- Includes reference data and a local demo administrator account.
+-- Local demo sign-in: admin@senoritafashion.rs / Admin12345
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -262,7 +262,7 @@ CREATE TABLE `wish_list_has_item` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Početni šifarnici
+-- Initial ciphers
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
 /*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
@@ -295,5 +295,5 @@ INSERT INTO `user` (`first_name`, `last_name`, `email`, `password`, `role`)
 VALUES ('Admin', 'Senorita', 'admin@senoritafashion.rs',
         '$2y$10$PBdkNbfjdVNfIvJ0Y16Xoum5cvfaGXYx4sfHORaBmXs2ioC4xYefi',
         'admin')
--- email je UNIQUE: ako nalog vec postoji, samo mu se postavi uloga admin (lozinka se ne menja)
+-- email is UNIQUE: if the account already exists, only the role admin is set (password is not changed)
 ON DUPLICATE KEY UPDATE `role` = 'admin';

@@ -1,24 +1,24 @@
 <?php
-// PROGRESS BAR - zajednička traka sa koracima.
-// Koriste je checkout-steps.php (Korpa -> Podaci za dostavu -> Potvrda)
-// i order-tracker.php (Primljena -> U pripremi -> Poslata -> Isporučena).
+// PROGRESS BAR - a common lane with steps.
+// Use is checkout-steps.php (corpa -> Delivery information -> Confirmation)
+// i order-tracker.php (Received -> In preparation -> Sent -> Delivered).
 //
-// Pre uključivanja se pripremi:
+// Prior to inclusion, prepare:
 //   $progressSteps   = [['label' => 'Korpa', 'state' => 'done' | 'current' | 'todo', 'date' => '', 'url' => ''], ...]
-//   $progressLabel   = opis za čitače ekrana, npr. 'Koraci kupovine'
-//   $progressCompact = true za malu verziju (kartice u "My orders")
+//   $progressLabel = description for screen readers, e.g. 'ProgressPurchase Steps'
+//   $progressCompact = true for a small version (cards in "My orders")
 //
-// Braon linija se puni do poslednjeg završenog ili trenutnog koraka (--progress-fill je broj od 0 do 1).
+// The brown line is filled to the last completed or current step (--progress-fill is the number 0 to 1).
 
 $progressCount = count($progressSteps);
-$progressReached = 0; // indeks poslednjeg koraka do kog se stiglo
+$progressReached = 0; // The index of the last step to which it was reached
 foreach ($progressSteps as $index => $step) {
     if ($step['state'] !== 'todo') {
         $progressReached = $index;
     }
 }
 $progressFill = $progressCount > 1 ? $progressReached / ($progressCount - 1) : 1;
-$progressStateText = ['done' => 'završeno', 'current' => 'trenutni korak', 'todo' => 'sledi'];
+$progressStateText = ['done' => 'completed', 'current' => 'current step', 'todo' => 'up next'];
 ?>
 <div class="progress<?= !empty($progressCompact) ? ' progress_compact' : '' ?>"
      style="--progress-count: <?= $progressCount ?>; --progress-fill: <?= round($progressFill, 4) ?>;">
@@ -27,7 +27,7 @@ $progressStateText = ['done' => 'završeno', 'current' => 'trenutni korak', 'tod
             <li class="progress_step is-<?= $step['state'] ?>" <?= $step['state'] === 'current' ? 'aria-current="step"' : '' ?>>
                 <span class="progress_dot" aria-hidden="true">
                     <?php if ($step['state'] === 'done'): ?>
-                        <!-- kvačica za završen korak -->
+                        <!-- Step completed clutch -->
                         <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
                     <?php else: ?>
                         <?= $index + 1 ?>

@@ -1,28 +1,28 @@
 <section class="faq" aria-labelledby="faq-title">
     <div class="faq_content">
         <h1 id="faq-title">Frequently asked questions</h1>
-        <p class="faq_intro">Odgovori na pitanja o nalogu, veličinama, dostavi i povratu.</p>
+        <p class="faq_intro">Find answers about your account, sizing, shipping, and returns.</p>
 
         <details>
-            <summary>Kako da napravim nalog?</summary>
-            <p>Otvori <a href="<?= FILE_INDEX ?>?modul=register">registraciju</a> i unesi ime, prezime, email i lozinku. Kada napraviš nalog, možeš da se prijaviš emailom i lozinkom koje si unela.</p>
+            <summary>How do I create an account?</summary>
+            <p>Open <a href="<?= FILE_INDEX ?>?modul=register">the registration page</a> and enter your first name, last name, email, and password. Once your account is ready, sign in with your email and password.</p>
         </details>
 
         <details>
-            <summary>Šta ako ne mogu da se prijavim?</summary>
-            <p>Proveri da li koristiš email sa kojim si se registrovala i da li je lozinka uneta tačno. Ako i dalje imaš problem, piši nam na adresu ispod.</p>
+            <summary>What if I can't sign in?</summary>
+            <p>Check that you are using the email address you registered with and that you entered your password correctly. If you still need help, email us at the address below.</p>
         </details>
 
         <details>
-            <summary>Gde mogu da proverim cenu i rok dostave?</summary>
-            <p>Za informacije o dostavi pošalji nam mesto i poštanski broj. Ako se raspituješ o postojećoj porudžbini, navedi i njen broj.</p>
+            <summary>How can I check shipping costs and delivery times?</summary>
+            <p>Send us your city and postal code for a delivery estimate. If you are asking about an existing order, include the order number.</p>
         </details>
 
         <details>
-            <summary>Kome da se javim za zamenu ili povrat?</summary>
-            <p>Piši nam i navedi broj porudžbine i artikal za koji želiš zamenu ili povrat.</p>
+            <summary>Who should I contact for an exchange or return?</summary>
+            <p>Contact us with your order number and the item you would like to exchange or return.</p>
         </details>
 
-        <p class="faq_contact">Za dodatna pitanja piši nam na <a href="mailto:info@senoritafashion.rs">info@senoritafashion.rs</a>.</p>
+        <p class="faq_contact">For more help, email <a href="mailto:info@senoritafashion.rs">info@senoritafashion.rs</a>.</p>
     </div>
 </section>

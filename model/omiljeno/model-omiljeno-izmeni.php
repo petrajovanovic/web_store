@@ -1,17 +1,17 @@
 <?php
-// Dodavanje u omiljeno i uklanjanje iz omiljenog (?modul=omiljeno-izmeni).
-// Prima samo POST iz forme sa srcem (lista proizvoda, početna, stranica proizvoda) ili sa kantom (stranica Omiljeno).
+// Add to your favorite and remove from your favorite (?module=favorite-change).
+// It only takes POST out of the form with a heart (product list, home page of the product) or with a bucket (preferred page).
 //
-// Polja forme: favorites_token, item_id, akcija ("dodaj" ili "ukloni") i povratak (adresa stranice sa koje je kliknuto).
-// Kada zahtev šalje JavaScript (public/js/favorites.js), odgovor je JSON i stranica se ne učitava ponovo.
-// Bez JavaScript-a radi obično slanje forme i preusmeravanje nazad na istu stranicu.
+// The form fields: favorites_token, item_id, action ("add" or "remove") and return (the address of the page from which the click is clicked).
+// When a request is sent by JavaScript (public/js/favorites.js), the answer is JSON and the page is not loaded again.
+// Without JavaScript works normally sending form and redirecting back to the same page.
 
 require_once(DIR_CORE . 'functions_favorites.php');
 
-// favorites.js uz zahtev šalje zaglavlje X-Requested-With: fetch
+// If requested, favorites.js sends the header X-Requested-With: Fetch
 $isAjax = ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch';
 
-// Odgovor za JavaScript: HTTP status + JSON, pa prekid (stranica se ne iscrtava).
+// JavaScript response: HTTP status + JSON, then abort (page is not drawn).
 function favorites_json($status, $data)
 {
     http_response_code($status);
@@ -20,17 +20,17 @@ function favorites_json($status, $data)
     common_exit();
 }
 
-// 1. samo slanje forme - otvaranje adrese u browseru ne menja ništa
+// 1. only sending form - opening address in browser changes nothing
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     common_redirect(FILE_INDEX . '?modul=omiljeno');
 }
 
-// adresa za povratak - samo stranice našeg sajta
+// return address - only pages of our site
 $returnUrl = favorites_return_url(common_post_text('povratak'));
-// poruke posle radnje prikazuje samo stranica Omiljeno
+// messages after the action only shows the favorites page
 $backToFavorites = str_contains($returnUrl, 'modul=omiljeno');
 
-// 2. omiljeno imaju samo prijavljeni korisnici - gost ide na prijavu
+// 2. favorite have only registered users - guest goes to login
 $loginUrl = FILE_INDEX . '?modul=login';
 if (!isset($_SESSION['user_id'])) {
     if ($isAjax) {
@@ -41,7 +41,7 @@ if (!isset($_SESSION['user_id'])) {
 
 $userId = (int) $_SESSION['user_id'];
 
-// Greška: JavaScript dobija poruku, a bez JavaScript-a poruka ide u sesiju i vraćamo se nazad.
+// Error: JavaScript receives a message and without JavaScript messages go into session and we go back.
 function favorites_fail($isAjax, $backToFavorites, $returnUrl, $status, $message)
 {
     if ($isAjax) {
@@ -53,24 +53,24 @@ function favorites_fail($isAjax, $backToFavorites, $returnUrl, $status, $message
     common_redirect($returnUrl);
 }
 
-// 3. token - zahtev mora da stiže iz naše forme
+// 3rd token - the demand must come from our form
 $sessionToken = $_SESSION['favorites_token'] ?? '';
 if ($sessionToken === '' || !hash_equals($sessionToken, common_post_text('favorites_token'))) {
-    favorites_fail($isAjax, $backToFavorites, $returnUrl, 403, 'Zahtev nije važeći. Osvežite stranicu i pokušajte ponovo.');
+    favorites_fail($isAjax, $backToFavorites, $returnUrl, 403, 'This request is invalid. Refresh the page and try again.');
 }
 
-// 4. koji proizvod i šta se radi
+// 4. which product and what to do
 $itemId = filter_input(INPUT_POST, 'item_id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $action = common_post_text('akcija');
 
 if (!is_int($itemId) || !in_array($action, ['dodaj', 'ukloni'], true)) {
-    favorites_fail($isAjax, $backToFavorites, $returnUrl, 400, 'Neispravan zahtev.');
+    favorites_fail($isAjax, $backToFavorites, $returnUrl, 400, 'Invalid request.');
 }
 
 try {
     mysqli_begin_transaction($_db);
 
-    // Zaključavamo red korisnika (isto kao korpa), da dva brza klika ne naprave dve liste.
+    // We're locking down the user order (the same as the basket) so that two quick clicks don't make two lists.
     $users = common_fetch_all($_db, 'SELECT `id` FROM `user` WHERE `id` = ? FOR UPDATE', 'i', [$userId]);
     if (empty($users)) {
         mysqli_rollback($_db);
@@ -81,24 +81,24 @@ try {
         common_redirect($loginUrl);
     }
 
-    // lista omiljenih ovog korisnika
+    // list of favorites of this user
     $lists = common_fetch_all($_db, 'SELECT `id` FROM `wish_list` WHERE `user_id` = ? ORDER BY `id` LIMIT 1', 'i', [$userId]);
     $listId = empty($lists) ? null : (int) $lists[0]['id'];
 
     if ($action === 'dodaj') {
-        // u omiljeno može samo proizvod koji postoji i vidi se u prodavnici
+        // only a product that exists and can be seen in the store
         $items = common_fetch_all($_db, 'SELECT `id` FROM `item` WHERE `id` = ? AND `is_active` = 1', 'i', [$itemId]);
         if (empty($items)) {
-            throw new RuntimeException('Ovaj proizvod više nije dostupan.');
+            throw new RuntimeException('This product is no longer available.');
         }
 
-        // korisnik još nema listu - pravimo je
+        // The user still has no list - we make it
         if ($listId === null) {
             common_execute($_db, 'INSERT INTO `wish_list` (`user_id`) VALUES (?)', 'i', [$userId]);
             $listId = (int) mysqli_insert_id($_db);
         }
 
-        // dodajemo samo ako proizvod već nije u listi (drugi klik na srce ne pravi duplikat)
+        // add only if the product is not already in the list (second click on the heart does not make a duplicate)
         $existing = common_fetch_all(
             $_db,
             'SELECT `id` FROM `wish_list_has_item` WHERE `wish_list_id` = ? AND `item_id` = ?',
@@ -114,7 +114,7 @@ try {
             );
         }
     } elseif ($listId !== null) {
-        // uklanjanje - ako proizvod nije u listi, DELETE samo ne obriše ništa
+        // removal - if the product is not in the list, DELETE only deletes nothing
         common_execute(
             $_db,
             'DELETE FROM `wish_list_has_item` WHERE `wish_list_id` = ? AND `item_id` = ?',
@@ -123,7 +123,7 @@ try {
         );
     }
 
-    // koliko proizvoda je sada u omiljenom (za poruku)
+    // how many products are in your favorite (for message)
     $count = $listId === null ? 0 : (int) common_fetch_all(
         $_db,
         'SELECT COUNT(*) AS `total` FROM `wish_list_has_item` WHERE `wish_list_id` = ?',
@@ -137,11 +137,11 @@ try {
     favorites_fail($isAjax, $backToFavorites, $returnUrl, 409, $error->getMessage());
 } catch (mysqli_sql_exception $error) {
     mysqli_rollback($_db);
-    favorites_fail($isAjax, $backToFavorites, $returnUrl, 500, 'Omiljeno trenutno ne može da se sačuva. Pokušajte ponovo.');
+    favorites_fail($isAjax, $backToFavorites, $returnUrl, 500, 'Favorites could not be updated. Try again.');
 }
 
 $isFavorite = $action === 'dodaj';
-$message = $isFavorite ? 'Proizvod je dodat u omiljeno.' : 'Proizvod je uklonjen iz omiljenog.';
+$message = $isFavorite ? 'Added to favorites.' : 'Removed from favorites.';
 
 // 5. odgovor
 if ($isAjax) {
@@ -151,5 +151,5 @@ if ($isAjax) {
 if ($backToFavorites) {
     $_SESSION['favorites_message'] = $message;
 }
-// #proizvod-5 - posle ponovnog učitavanja stranica se vraća na karticu na koju je kliknuto
+// #product-5 - after reloading the page returns to the tab to which it is clicked
 common_redirect($returnUrl . '#proizvod-' . $itemId);

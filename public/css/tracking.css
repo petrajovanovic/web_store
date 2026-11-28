@@ -1,9 +1,9 @@
-/* PROGRESS BAR - koraci kupovine, praćenje porudžbine i stranica Praćenje porudžbine
-   (view/progress-steps.php, view/checkout-steps.php, view/order-tracker.php, view/view-pracenje-porudzbine.php) */
+/* PROGRESS BAR - steps of purchase, order tracking and site Order tracking
+   (view/progress-steps.php, view/checkout-steps.php, view/order-tracker.php, view/view-work-resp.php) */
 
 
 /* ===========================
-   TRAKA SA KORACIMA
+   STEP HEAD
    =========================== */
 .progress {
   --progress-line: #e6dcd5;
@@ -15,7 +15,7 @@
   margin: 0 0 36px;
 }
 
-/* koraci su kolone iste širine (broj kolona dolazi iz --progress-count) */
+/* Steps are columns of the same width (the number of columns comes from --progress-count) */
 .progress_steps {
   position: relative;
   display: grid;
@@ -25,7 +25,7 @@
   list-style: none;
 }
 
-/* linija ide od centra prvog do centra poslednjeg kruga */
+/* line goes from center one to center of last circle */
 .progress_steps::before,
 .progress_steps::after {
   content: "";
@@ -36,13 +36,13 @@
   border-radius: 2px;
 }
 
-/* siva - ceo put */
+/* Grey - All the way */
 .progress_steps::before {
   right: calc(50% / var(--progress-count));
   background-color: var(--progress-line);
 }
 
-/* braon - deo koji je pređen; pri otvaranju stranice se "puni" s leva na desno */
+/* brown - the part that is transferred; when opening the page is "full" from left to right */
 .progress_steps::after {
   width: calc((100% - 100% / var(--progress-count)) * var(--progress-fill));
   background-color: var(--progress-done);
@@ -57,7 +57,7 @@
 
 .progress_step {
   position: relative;
-  z-index: 1;                  /* krugovi su iznad linije */
+  z-index: 1;                  /* circles are above the line */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -94,7 +94,7 @@
   stroke-linejoin: round;
 }
 
-/* završen korak - braon krug sa kvačicom */
+/* completed step - brown circle with clutch */
 .progress_step.is-done {
   color: var(--color-text);
 }
@@ -105,7 +105,7 @@
   border-color: var(--progress-done);
 }
 
-/* trenutni korak - tamniji krug sa svetlim prstenom */
+/* The current step - a darker circle with a light ring */
 .progress_step.is-current {
   font-weight: 500;
   color: var(--color-text);
@@ -133,7 +133,7 @@
   color: var(--progress-soft);
 }
 
-/* tekst samo za čitače ekrana ("završeno", "trenutni korak") */
+/* text for screen readers only ("completed", "current step") */
 .progress_sr_only {
   position: absolute;
   width: 1px;
@@ -143,7 +143,7 @@
   white-space: nowrap;
 }
 
-/* mala verzija - kartice u "Moje porudžbine" */
+/* small version - cards in "My Orders" */
 .progress_compact {
   max-width: none;
   margin: 0 0 24px;
@@ -176,7 +176,7 @@
   box-shadow: 0 0 0 3px #f1e4dc;
 }
 
-/* otkazana porudžbina umesto koraka */
+/* cancelled order instead of steps */
 .order_cancelled_note {
   margin: 0 0 24px;
   padding: 10px 14px;
@@ -188,7 +188,7 @@
 
 
 /* ===========================
-   MOJE PORUDŽBINE - dva dugmeta na kartici
+   MY ORDERS - 2 buttons on the card
    =========================== */
 .order_history_actions {
   display: grid;
@@ -196,7 +196,7 @@
   gap: 10px;
 }
 
-/* svetlo dugme ("Detalji porudžbine") pored tamnog ("Prati porudžbinu") */
+/* The light button ("Order Details") next to the dark "Follow Order" */
 .checkout .btn.btn_outline {
   color: var(--color-text);
   background-color: #ffffff;
@@ -209,7 +209,7 @@
 
 
 /* ===========================
-   STRANICA PRAĆENJE PORUDŽBINE
+   REGISTRATION PAGE
    =========================== */
 .tracking_head {
   display: flex;
@@ -247,7 +247,7 @@
   text-underline-offset: 3px;
 }
 
-/* velika traka na stranici praćenja zauzima celu širinu panela */
+/* large bar on the monitor page takes up the entire panel width */
 .tracking_panel .progress {
   max-width: none;
   margin: 0 0 6px;
@@ -257,7 +257,7 @@
   margin: 0;
 }
 
-/* pregled i adresa jedno pored drugog */
+/* review and address next to each other */
 .tracking_grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

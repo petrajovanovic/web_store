@@ -4,30 +4,43 @@ function common_exit(){
 }
  
  
-// salje korisnika na drugu stranicu
+// sends the user to another page
 function common_redirect($location){
     if($location == '')
         return;
-    header("Location: {$location}"); // salje brosweru HTTP zaglavlje koje kaze da idemo na zadatu adresu
+    header("Location: {$location}"); // Sends an HTTP header to a given address
     common_exit(); // posle preusmeravanje obavezno prekidamo PHP.
 }
  
-// Pravi "slug" od teksta za lepse adrese: "Košulje i bluze" -> "kosulje-i-bluze"
+// He's making "slug" out of a text for a nice address: "Purples and blouses" -> "shirts-and-blouses"
 function common_slug($text)
 {
     $text = mb_strtolower($text, 'UTF-8');
-    // menja slova po listi
+    // changes the letters by list
     $text = strtr($text, ['č' => 'c', 'ć' => 'c', 'š' => 's', 'ž' => 'z', 'đ' => 'dj']);
-   // sve sto nije slovo stavi -
+   // anything that's not a letter put--
     $text = preg_replace('/[^a-z0-9]+/', '-', $text);
-    // skida - sa pocetka i kraja
+    // download - from the beginning and end
     return trim($text, '-');
 }
  
-// Vraca boju kruzica (hex) za naziv boje iz baze. Nepoznata boja dobija sivu.
+// Returns the color of the circle (hex) for the name of the colour from the base. Unknown colour gets gray.
 function common_color_hex($colorName)
 {
     $swatches = [
+        'white'       => '#ffffff',
+        'cream'       => '#f3e9d2',
+        'beige'       => '#d9c4a9',
+        'brown'       => '#7a5137',
+        'black'       => '#1f1f1f',
+        'gray'        => '#9e9e9e',
+        'blue'        => '#3d5a80',
+        'light blue'  => '#a7c4e2',
+        'navy'        => '#1f2a44',
+        'green'       => '#6b7b5a',
+        'red'         => '#a23b2a',
+        'pink'        => '#e8b4b8',
+        'peach'       => '#f2c9ad',
         'bela'        => '#ffffff',
         'krem'        => '#f3e9d2',
         'bež'         => '#d9c4a9',
@@ -45,15 +58,15 @@ function common_color_hex($colorName)
     return $swatches[mb_strtolower($colorName, 'UTF-8')] ?? '#c9c2bc';
 }
  
-// Da li je boja sara (npr. "cvetna") - tada se kruzic crta kao mesavina boja
+// Whether the colour is a sari (e.g. "flower") - then the circle is drawn as a colour of the meat
 function common_color_is_pattern($colorName)
 {
-    return in_array(mb_strtolower($colorName, 'UTF-8'), ['cvetna', 'šarena'], true);
+    return in_array(mb_strtolower($colorName, 'UTF-8'), ['floral', 'multicolored', 'cvetna', 'šarena'], true);
 }
  
-// Izvrsava pripremljeni SELECT upit i vraca sve redove kao niz.
-// $types i $params su isti kao kod mysqli_stmt_bind_param (npr. 'is' i [5, 'tekst']).
-// db - veza sa bazom
+// Performs the prepared SELECT query and returns all rows as a sequence.
+// $types and $params are the same as mysqli_stmt_bind_param (e.g. 'is' and [5, 'text').
+// db - database connection
 // sql - upit
 function common_fetch_all($db, $sql, $types = '', $params = [])
 {
@@ -68,7 +81,7 @@ function common_fetch_all($db, $sql, $types = '', $params = [])
     return $rows;
 }
  
-// Sredjuje tekst pretrage: uklanja visak razmaka i skracuje na 50 znakova
+// Centres the search text: removes the space between spaces and reduces the search to 50 characters
 function common_search_text($value)
 {
     if (!is_string($value)) {
@@ -78,12 +91,12 @@ function common_search_text($value)
     return mb_substr($value, 0, 50, 'UTF-8');
 }
  
-// Pravi WHERE uslov za pretragu proizvoda (tabela item mora imati alias "i").
-// Svaka rec mora da se nadje u nazivu, kategoriji ili boji, pa "crna haljina" nalazi crne haljine.
-// Vraca [sql, tipovi, vrednosti] za pripremljeni upit.
+// The real WHERE condition for the search of the product (table item must have an alias "i").
+// Every word has to be found in a name, category or color, so "black dress" finds black dresses.
+// Returns [sql, types, values] for the prepared query.
 function common_search_condition($searchText)
 {
-    $words = array_slice(explode(' ', $searchText), 0, 5); // najvise 5 reci
+    $words = array_slice(explode(' ', $searchText), 0, 5); // 5 words at most
     $conditions = [];
     $types = '';
     $params = [];
@@ -101,15 +114,15 @@ function common_search_condition($searchText)
     return ['(' . implode(' AND ', $conditions) . ')', $types, $params];
 }
  
-// Čita tekstualno POST polje i uklanja razmake sa krajeva.
+// Read the POST text box and remove spaces from the edges.
 function common_post_text($name)
 {
     $value = filter_input(INPUT_POST, $name);
     return is_string($value) ? trim($value) : '';
 }
  
-// Izvršava pripremljeni INSERT, UPDATE ili DELETE.
-// SELECT upiti i dalje koriste postojeću common_fetch_all().
+// Performs prepared INSERT, UPDATE or DELETE.
+// SELECT queries continue to use existing common_fetch_all().
 function common_execute($db, $sql, $types, $params)
 {
     $stmt = mysqli_prepare($db, $sql);
@@ -117,15 +130,15 @@ function common_execute($db, $sql, $types, $params)
     try {
         mysqli_stmt_bind_param($stmt, $types, ...$params);
         mysqli_stmt_execute($stmt);
-        // Broj izmenjenih redova čitamo pre zatvaranja statement-a.
-        // Poručivanje ga koristi da proveri da je lager stvarno umanjen.
+        // We read the number of lines changed before the will is closed.
+        // The ordering uses it to check that the lager is really reduced.
         return mysqli_stmt_affected_rows($stmt);
     } finally {
         mysqli_stmt_close($stmt);
     }
 }
  
-// računa cenu korpe iz količina i cena proizvoda.
+// the cost of the basket of the quantity and price of the product is calculated.
 function common_cart_recalculate($db, $cartId)
 {
     common_execute(
@@ -136,7 +149,7 @@ function common_cart_recalculate($db, $cartId)
              FROM `cart_has_items` ci
              JOIN `item_size` s ON s.`id` = ci.`item_size_id`
              JOIN `item` i ON i.`id` = s.`item_id`
-             WHERE ci.`cart_id` = ? AND i.`is_active` = 1   -- sakriveni proizvodi se ne racunaju
+             WHERE ci.`cart_id` = ? AND i.`is_active` = 1   -- Exclude hidden products from the total
          )
          WHERE `id` = ?',
         'ii',
@@ -144,43 +157,43 @@ function common_cart_recalculate($db, $cartId)
     );
 }
  
-// Zastita admin stranica. Poziva se na samom pocetku SVAKOG admin modela:
+// Protecting the admin page. It is called at the very beginning of each admin model:
 //
 //     if (!common_require_admin($_db, $_output)) {
 //         return;
 //     }
 //
-// - neprijavljen korisnik se salje na stranicu za prijavu
-// - prijavljen korisnik koji nije admin dobija stranicu 403 (Pristup odbijen)
+// - unregistered user is sent to the login page
+// - registered user not receiving admin page 403 (Access denied)
 // - admin prolazi, funkcija vraca true
-// Uloga se uvek proverava u BAZI, a ne samo u sesiji, jer je mogla da se promeni posle prijave.
-// & ispred $output znaci da funkcija menja bas $_output iz modela, a ne njegovu kopiju.
+// The role is always checked at BASA, not just in the session, because it could have changed after the application.
+// & Before $output means the function changes bass $_output from the model, not its copy.
 function common_require_admin($db, &$output)
 {
-    // 1. nije prijavljen
+    // 1. not reported
     if (!isset($_SESSION['user_id'])) {
         common_redirect(FILE_INDEX . '?modul=login');
     }
  
-    // 2. citamo trenutnu ulogu iz baze
+    // 2. We're reading the current role from the database
     try {
         $rows = common_fetch_all($db, 'SELECT `role` FROM `user` WHERE `id` = ?', 'i', [(int) $_SESSION['user_id']]);
     } catch (mysqli_sql_exception $error) {
         $rows = null; // baza ne radi - ne mozemo da proverimo, pa ne pustamo nikoga
     }
  
-    // 3. nalog vise ne postoji (obrisan je) - odjavljujemo korisnika
+    // The 3rd order no longer exists (deleted) - we log out the user
     if ($rows === []) {
         unset($_SESSION['user_id'], $_SESSION['user_role']);
         common_redirect(FILE_INDEX . '?modul=login');
     }
  
-    // azuriramo ulogu u sesiji, da bi meni prikazivao tacno stanje
+    // update the role in the session to show me the exact state
     if ($rows !== null) {
         $_SESSION['user_role'] = $rows[0]['role'];
     }
  
-    // 4. nije admin (ili baza ne radi) - stranica 403
+    // 4. is not admin (or base not working) - page 403
     if ($rows === null || $rows[0]['role'] !== 'admin') {
         http_response_code(403);
         $output['page_title'] = 'Pristup odbijen';
@@ -188,7 +201,7 @@ function common_require_admin($db, &$output)
         return false;
     }
  
-    // 5. admin je - moze dalje
+    // 5th Admin is - can go on
     return true;
 }
  

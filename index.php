@@ -1,6 +1,6 @@
 <?php
-//Ovaj PHP kod sluzi da na osnovu parametra modul iz URL-a odluci koju stranicu korisnik zeli da otvori.
-define('DIR_ROOT', __DIR__ . '/');//konstante koje nam olaksavaju rad s putanjama
+//This PHP code serves to decide which page the user wants to open based on the parameters of the module from the URL.
+define('DIR_ROOT', __DIR__ . '/');//Constants that make it easier for us to work with paths
 define('DIR_CORE', DIR_ROOT . 'core/');
 define('DIR_MODEL', DIR_ROOT . 'model/');
 define('DIR_VIEW', DIR_ROOT . 'view/');
@@ -11,13 +11,13 @@ define('DIR_PUBLIC_PRODUCTS', DIR_PUBLIC_IMAGES . 'products/');
 define('DIR_PUBLIC_JS', DIR_PUBLIC . 'js/');
 define('FILE_INDEX', 'index.php');
 
-$_db = mysqli_connect('localhost','root', '', 'senorita_fashion_en');//povezivanje sa bazom, proceduralni pristup
+$_db = mysqli_connect('localhost','root', '', 'senorita_fashion_en');//connection to the base, procedural access
 mysqli_set_charset($_db, 'utf8mb4');
 
 require_once(DIR_CORE . 'functions_common.php');
 session_start();
 
-$_output = [//osnovne velicine koje se ticu pogleda u aplikaciji
+$_output = [//basic size of the application to look at
     'page_title' => '',
     'template_name' => null,
     'app_errors' => []

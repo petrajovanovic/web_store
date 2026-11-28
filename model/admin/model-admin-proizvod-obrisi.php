@@ -1,10 +1,10 @@
 <?php
-// Admin - brisanje proizvoda (?modul=admin-proizvod-obrisi), prima samo POST iz liste proizvoda.
+// Admin - delete product (?module=admin-product-driving), only POST from the list of products.
 //
 // Pravilo:
-//  - proizvod koji je u necijoj korpi (ili porudzbini) se NE brise, vec se SAKRIJE (is_active = 0):
-//    ostaje u bazi, ali se vise ne prikazuje u prodavnici
-//  - proizvod koji nije nigde koriscen se brise iz baze (zajedno sa velicinama), a njegova slika sa diska
+//  - a product which is in a basket (or order) NOT deleted, but is SAKRIJE (is_active = 0):
+//    stays in the base, but no longer shown in the store
+//  - a product that is not used anywhere is removed from the base (including the size), and its image from the disk
 
 // Zastita: dalje prolazi samo admin.
 if (!common_require_admin($_db, $_output)) {
@@ -20,23 +20,23 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     common_redirect($listUrl);
 }
 
-// 2. token - zahtev mora da stize iz nase forme
+// 2nd token - the demand must come from our form
 if (!admin_check_token()) {
-    $_SESSION['admin_flash'] = admin_flash_error('Zahtev nije važeći. Osvežite stranicu i pokušajte ponovo.');
+    $_SESSION['admin_flash'] = admin_flash_error('This request is invalid. Refresh the page and try again.');
     common_redirect($listUrl);
 }
 
-// 3. koji proizvod
+// 3. which product
 $itemId = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 if (!is_int($itemId)) {
-    $_SESSION['admin_flash'] = admin_flash_error('Neispravan proizvod.');
+    $_SESSION['admin_flash'] = admin_flash_error('Invalid product.');
     common_redirect($listUrl);
 }
 
 try {
     mysqli_begin_transaction($_db);
 
-    // FOR UPDATE zakljucava red proizvoda dok ne zavrsimo, da ga niko ne menja u medjuvremenu
+    // FOR UPDATE locks the order of products until we're done, so no one changes them in the meantime.
     $rows = common_fetch_all(
         $_db,
         'SELECT `id`, `name`, `photo` FROM `item` WHERE `id` = ? FOR UPDATE',
@@ -46,13 +46,13 @@ try {
 
     if (empty($rows)) {
         mysqli_rollback($_db);
-        $_SESSION['admin_flash'] = admin_flash_error('Proizvod ne postoji ili je već obrisan.');
+        $_SESSION['admin_flash'] = admin_flash_error('The product does not exist or has already been deleted.');
         common_redirect($listUrl);
     }
 
     $item = $rows[0];
 
-    // 4. da li je neka velicina ovog proizvoda u nekoj korpi ili porudzbini?
+    // 4. Is there any size of this product in a basket or order?
     $usage = common_fetch_all(
         $_db,
         'SELECT
@@ -69,20 +69,20 @@ try {
     if ((int) $usage['in_carts'] > 0 || (int) $usage['in_orders'] > 0) {
         // 5a. koristi se - samo ga sakrivamo
         common_execute($_db, 'UPDATE `item` SET `is_active` = 0 WHERE `id` = ?', 'i', [$itemId]);
-        // sakriven proizvod se vise ne racuna u cenu korpi u kojima je
+        // Hidden product no longer counts at the price of baskets in which it is
         admin_recalculate_carts_with_item($_db, $itemId);
         mysqli_commit($_db);
 
         $_SESSION['admin_flash'] = [
-            'title' => 'Proizvod je sakriven',
-            'text' => '„' . $item['name'] . '“ je u korpi kod kupaca, pa nije obrisan iz baze. '
-                . 'Uklonjen je iz prodavnice, a kupci ga u korpi vide kao nedostupan.',
+            'title' => 'The product is hidden.',
+            'text' => '„' . $item['name'] . '“ is in a basket with customers, so it is not deleted from the base. '
+                . 'He was removed from the store, and customers see him in the basket as unavailable.',
         ];
         common_redirect($listUrl);
     }
 
-    // 5b. ne koristi se - brisemo ga. Redosled je bitan zbog stranih kljuceva:
-    //     prvo redovi koji pokazuju na proizvod, pa tek onda sam proizvod.
+    // 5b. is not used - we delete it. Order is important because of foreign keys:
+    //     First the lines that point to the product, then I'm the product.
     common_execute($_db, 'DELETE FROM `wish_list_has_item` WHERE `item_id` = ?', 'i', [$itemId]);
     common_execute($_db, 'DELETE FROM `item_size` WHERE `item_id` = ?', 'i', [$itemId]);
     common_execute($_db, 'DELETE FROM `item` WHERE `id` = ?', 'i', [$itemId]);
@@ -90,20 +90,20 @@ try {
     mysqli_commit($_db);
 } catch (mysqli_sql_exception $error) {
     mysqli_rollback($_db);
-    $_SESSION['admin_flash'] = admin_flash_error('Proizvod trenutno ne može da se obriše. Pokušajte ponovo.');
+    $_SESSION['admin_flash'] = admin_flash_error('The product could not be deleted at the moment. Please try again.');
     common_redirect($listUrl);
 }
 
-// 6. slika: brise se tek posle uspesnog brisanja iz baze, i samo ako je otpremljena kroz admin
+// Photo 6: Only deleted after successful deletion from base, and only if shipped through admin
 //    (originalne slike projekta delimo preko Git-a - vidi admin_delete_photo_if_unused)
 try {
     admin_delete_photo_if_unused($_db, $item['photo']);
 } catch (mysqli_sql_exception $error) {
-    // proizvod je vec obrisan; slika ce samo ostati na disku
+    // the product has already been deleted; the image will only remain on disk
 }
 
 $_SESSION['admin_flash'] = [
-    'title' => 'Proizvod je obrisan',
-    'text' => '„' . $item['name'] . '“ je obrisan iz prodavnice i iz baze.',
+    'title' => 'Product has been deleted',
+    'text' => '„' . $item['name'] . '“ was removed from the store and from the base.',
 ];
 common_redirect($listUrl);

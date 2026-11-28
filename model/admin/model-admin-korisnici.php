@@ -1,7 +1,7 @@
 <?php
-// Admin - lista registrovanih korisnika (?modul=admin-korisnici):
-// brojevi na vrhu, pretraga, filter po ulozi, sortiranje i stranicenje. Parametri stizu iz URL-a ($_GET).
-// Stranica samo prikazuje podatke - nista se ne menja u bazi.
+// Admin - list of registered users (?module=admin-users):
+// numbers at the top, search, filter at the stake, sorting and page. Parameters are coming from the URL ($_GET).
+// The page just shows the data - nothing changes in the database.
  
 // Zastita: dalje prolazi samo admin.
 if (!common_require_admin($_db, $_output)) {
@@ -12,23 +12,23 @@ $_output['page_title'] = 'Users - Admin';
 $_output['template_name'] = DIR_VIEW . 'admin/view-admin-korisnici.php';
 $_output['admin_page'] = 'korisnici';
  
-$perPage = 15; // broj korisnika po stranici
+$perPage = 15; // number of users per page
  
-// filter po ulozi: kljuc ide u URL, a vrednost je ono sto pise u koloni role u bazi
+// filter by role: key goes to URL, and value is what it says in column role in base
 $roleOptions = [
-    'kupci'  => ['label' => 'Kupci',  'role' => 'customer'],
-    'admini' => ['label' => 'Admini', 'role' => 'admin'],
+    'kupci'  => ['label' => 'Customers',  'role' => 'customer'],
+    'admini' => ['label' => 'Admins', 'role' => 'admin'],
 ];
  
-// sortiranje: kljuc ide u URL, a SQL je napisan ovde (tekst iz URL-a nikad ne ide direktno u SQL)
+// sort: key goes to URL, and SQL is written here (text from URL never goes directly to SQL)
 $sortOptions = [
-    'najnoviji' => ['label' => 'Najnoviji',     'sql' => 'u.`registration_date` DESC, u.`id` DESC'],
-    'najstariji' => ['label' => 'Najstariji',   'sql' => 'u.`registration_date` ASC, u.`id` ASC'],
-    'ime'       => ['label' => 'Prezime: A-Z',  'sql' => 'u.`last_name` ASC, u.`first_name` ASC, u.`id` ASC'],
+    'najnoviji' => ['label' => 'Newest first',     'sql' => 'u.`registration_date` DESC, u.`id` DESC'],
+    'najstariji' => ['label' => 'Oldest first',   'sql' => 'u.`registration_date` ASC, u.`id` ASC'],
+    'ime'       => ['label' => 'Last name: A-Z',  'sql' => 'u.`last_name` ASC, u.`first_name` ASC, u.`id` ASC'],
     'email'     => ['label' => 'Email: A-Z',    'sql' => 'u.`email` ASC'],
 ];
  
-// Pravi adresu ove stranice sa zadatim parametrima (za stranicenje u view-u).
+// The actual address of this page with the specified parameters (for the page in the view).
 function admin_users_url($query)
 {
     return FILE_INDEX . '?' . http_build_query(['modul' => 'admin-korisnici'] + $query);
@@ -44,12 +44,12 @@ $_output['total_pages'] = 1;
 $_output['per_page'] = $perPage;
 $_output['current_user_id'] = (int) $_SESSION['user_id'];
  
-// 1. citanje parametara iz URL-a (prihvatamo samo poznate vrednosti)
+// 1. Reading parameters from a URL (accepting only known values)
 $searchText = common_search_text($_GET['q'] ?? '');
  
 $role = $_GET['uloga'] ?? '';
 if (!is_string($role) || !isset($roleOptions[$role])) {
-    $role = '';   // sve uloge
+    $role = '';   // all roles
 }
  
 $sort = $_GET['sort'] ?? 'najnoviji';
@@ -61,7 +61,7 @@ $page = filter_input(INPUT_GET, 'strana', FILTER_VALIDATE_INT, ['options' => ['m
 $page = is_int($page) ? $page : 1;
  
 try {
-    // 2. brojevi za kartice - svaki podupit vraca jedan broj
+    // 2. numbers for cards - each subset returns one number
     $_output['stats'] = common_fetch_all(
         $_db,
         "SELECT
@@ -96,16 +96,16 @@ try {
  
     $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
  
-    // 4. ukupan broj za izabrane filtere (za stranicenje)
+    // 4. Total number for selected filters (for site)
     $total = (int) common_fetch_all($_db, "SELECT COUNT(*) AS `total` FROM `user` u {$whereSql}", $types, $params)[0]['total'];
     $totalPages = max(1, (int) ceil($total / $perPage));
     $page = min($page, $totalPages);
     $offset = ($page - 1) * $perPage;
  
-    // 5. korisnici za trenutnu stranicu
-    //    LEFT JOIN - korisnik se prikazuje i ako nema adresu ili korpu
-    //    cart_items = ukupno komada u korpi tog korisnika
-    //    Lozinku (hes) nikad ne citamo - ovde nam ne treba.
+    // 5 users for the current page
+    //    LEFT JOIN - user is displayed even if there is no address or basket
+    //    cart_items = total pieces in a basket of this user
+    //    Password (hes) we never read - we don't need it here.
     $_output['users'] = common_fetch_all(
         $_db,
         "SELECT u.`id`, u.`first_name`, u.`last_name`, u.`email`, u.`phone_number`,
@@ -130,10 +130,10 @@ try {
     $_output['page'] = $page;
     $_output['total_pages'] = $totalPages;
 } catch (mysqli_sql_exception $error) {
-    $_output['app_errors'][] = 'Korisnike trenutno nije moguće prikazati.';
+    $_output['app_errors'][] = 'The users are not currently visible.';
 }
  
-// 6. izabrani filteri - za formu i za linkove stranicenja
+// 6. selected filters - for form and link pages
 $_output['search_text'] = $searchText;
 $_output['role'] = $role;
 $_output['sort'] = $sort;

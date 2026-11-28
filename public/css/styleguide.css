@@ -1,6 +1,6 @@
 /* variables */
 body { min-height: 100vh; display: flex; flex-direction: column; }
-main { flex: 1; }   /* main zauzme sav slobodan prostor i gura footer na dno */
+main { flex: 1; }   /* Main takes all the free space and pushes footer to the bottom */
 :root
 {
   --color-background: #fdf4ef;
@@ -10,8 +10,8 @@ main { flex: 1; }   /* main zauzme sav slobodan prostor i gura footer na dno */
   --header-width: 1400px;   
   --content-width: 1240px;  
 
-  /* velicine u headeru koje se postepeno smanjuju kako se ekran suzava
-     clamp(najmanje, zeljeno, najvise) - vw = % sirine ekrana */
+  /* Sizes in the header that gradually decrease as the screen gets teary
+     clamp(minimum, green, max) -vw = % of screen siren */
   --nav-font: clamp(15px, 1.4vw, 20px);
   --icon-size: clamp(24px, 2.4vw, 35px);
   --logo-height: clamp(44px, 4.2vw, 60px);
@@ -48,7 +48,7 @@ box-shadow: 0 2px 6px rgba(61, 43, 31, 0.10), 0 8px 24px rgba(61, 43, 31, 0.14);
     align-items: center;
     justify-content: space-between;
     gap: clamp(24px, 4vw, 80px);
-    /* razmak izmedju logoa, menija i ikonica - smanjuje se zajedno sa ekranom */
+    /* space between logos, menus and icons - decreases with the screen */
 }
 
 /* logo*/
@@ -66,36 +66,36 @@ box-shadow: 0 2px 6px rgba(61, 43, 31, 0.10), 0 8px 24px rgba(61, 43, 31, 0.14);
     display: flex;
     align-items: center;
     gap: clamp(10px, 2vw, 26px);
-    /*razmak nikad manji od 10px a nikad veci od 26, razmak 2% sirine od prozora*/
+    /*Space never less than 10px and never greater than 26, distance 2% sirina from window*/
 }
 
 .navigation a{
-    position: relative; /* oznacava da se linija ispod pozicionira na osnovu a linka*/
+    position: relative; /* indicates that the line below the position is based on a line*/
     display: inline-block;
     padding: 6px 0 ;
     font-size: var(--nav-font);
     font-weight: 400;
     color: var(--color-text);
     text-decoration: none;
-    white-space: nowrap; /* text linka uvek ostaje u 1 redu, nikad se ne slomi u 2*/
+    white-space: nowrap; /* Line text always stays in 1 row, never breaks in 2*/
 }
 
-/* ::after - css po defaultu pravi iza linka 1 dodatni element, pa cemo ga iskoriti kao liniju ispod*/
+/* ::after -cs by default create behind line 1 additional element, so we'll use it as a line below*/
 .navigation a::after {
-  content: ""; /*bez texta samo element*/
-  position: absolute; /*posto smo stavili a da je realtive ovo smo abpolute pa ce se pozicionirati na osnovu elementa a (koji je relative)*/
-  left: 0; /*pocinje od leve strane*/
-  bottom: 0; /*nalazi se na donjoj strani*/
+  content: ""; /*no text element*/
+  position: absolute; /*Since we put a that's realistic this is an absolut so it will be positioned on the basis of an element a (which is relative)*/
+  left: 0; /*Starts on the left-hand side*/
+  bottom: 0; /*is on the bottom side*/
   width: 100%;
   height: 1px;
   background-color: var(--color-text);
   transform: scaleX(0);
-  transform-origin: left; /*pocinje sa leve strane*/
+  transform-origin: left; /*Starts on the left-hand side*/
   transition: transform 0.25s ease;
 }
 
 .navigation a:hover::after,
-.navigation a:focus-visible::after, /*pojavluje se kada tasterom tab dodjemo do tamo*/
+.navigation a:focus-visible::after, /*appears when the tab key gets there*/
 .navigation a.aktivno::after {
   transform: scaleX(1);
 }
@@ -138,11 +138,11 @@ box-shadow: 0 2px 6px rgba(61, 43, 31, 0.10), 0 8px 24px rgba(61, 43, 31, 0.14);
 }
 
 /* ===========================
-   DROPDOWN – PROFIL
+   DROPDOWN — PROFILE
    =========================== */
 .account {
   position: relative;
-  /* razmak od dna ikonice do donje linije headera, da meni "visi" tačno sa headera */
+  /* spaces from the bottom of the icon to the bottom of the header line, to make the menu "heap" right from the header */
   --dropdown-offset: calc((var(--header-height) - var(--icon-size)) / 2);
 }
 
@@ -160,19 +160,19 @@ box-shadow: 0 2px 6px rgba(61, 43, 31, 0.10), 0 8px 24px rgba(61, 43, 31, 0.14);
   position: absolute;
   top: calc(100% + var(--dropdown-offset));
   left: 50%;
-  transform: translateX(-50%);       /* centriran ispod ikonice */
+  transform: translateX(-50%);       /* centred below the icon */
   min-width: 190px;
   background-color: var(--color-background);
   border: 1px solid var(--color-border);
   box-shadow: 0 8px 16px rgba(61, 43, 31, 0.08);
 
-  /* sakriven dok se ne hoveruje (opacity umesto display da bi mogao lagano da se pojavi) */
+  /* hidden until checked (opacity instead of display so that it can appear slowly) */
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.2s ease, visibility 0.2s ease;
 }
 
-/* nevidljivi "most" između ikonice i menija, da meni ne nestane dok prelaziš mišem */
+/* The invisible bridge between the icon and the menu, so that I don't disappear as you cross the mouse */
 .account_dropdown::before {
   content: "";
   position: absolute;
@@ -188,14 +188,14 @@ box-shadow: 0 2px 6px rgba(61, 43, 31, 0.10), 0 8px 24px rgba(61, 43, 31, 0.14);
   visibility: visible;
 }
 
-/* linija između dva pravougaonika */
+/* lines between two rectangles */
 .account_dropdown li + li {
   border-top: 1px solid var(--color-border);
 }
 
 .account_dropdown a,
 .account_dropdown button {
-  display: block;                    /* ceo pravougaonik je klikabilan, ne samo tekst */
+  display: block;                    /* The entire rectangle is clicked, not just text */
   padding: 14px 20px;
   font-size: 15px;
   color: var(--color-text);
@@ -220,7 +220,7 @@ box-shadow: 0 2px 6px rgba(61, 43, 31, 0.10), 0 8px 24px rgba(61, 43, 31, 0.14);
   color: var(--color-background);
 }
 
-/* Na telefonu gost ide pravo na prijavu, a prijavljeni otvara meni dodirom. */
+/* On the phone, the guest goes right to the check-in, and the guest opens up to me with a touch. */
 @media (max-width: 960px) {
   .account_dropdown {
     left: auto;
@@ -234,7 +234,7 @@ box-shadow: 0 2px 6px rgba(61, 43, 31, 0.10), 0 8px 24px rgba(61, 43, 31, 0.14);
 }
 
 .icon {
-  display: block; /* <a> je inline element, a transform ne radi na inline elementima */
+  display: block; /* <a> is an inline element, but the transformation does not work on non-inline elements */
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
@@ -243,9 +243,9 @@ box-shadow: 0 2px 6px rgba(61, 43, 31, 0.10), 0 8px 24px rgba(61, 43, 31, 0.14);
   transform: translateY(-1px);
 }
 
-/* HAMBURGER (sakriven na desktopu) */
+/* HAMBURGER (Hidden on desktop) */
 .menu_check {
-  /* checkbox je nevidljiv, ali i dalje radi i sa tastaturom */
+  /* checkbox is invisible, but still works with keyboard */
   position: absolute;
   opacity: 0;
   width: 1px;
@@ -277,25 +277,25 @@ box-shadow: 0 2px 6px rgba(61, 43, 31, 0.10), 0 8px 24px rgba(61, 43, 31, 0.14);
   outline-offset: 4px;
 }
 
-/*  TELEFON / TABLET (ispod 960px*/
+/*  Telephone / TABLET (under 960px)*/
 @media (max-width: 960px) {
   .header_elements {
     height: 68px;
     padding: 0 16px;
-    gap: 12px;               /* na telefonu manji razmak, inace header ne staje u ekran */
+    gap: 12px;               /* on the phone smaller distance, otherwise the header does not fit in the screen */
   }
 
   .hamburger {
     display: flex;
-    order: -1;               /* hamburger ide levo od logoa */
+    order: -1;               /* The hamburger goes left of the logo */
   }
 
   .logo img {
-    height: clamp(30px, 10vw, 40px);  /* veci logo, ali i dalje staje na mali telefon (320px) */
+    height: clamp(30px, 10vw, 40px);  /* bigger logo, but still stops at a small phone (320px) */
   }
 
   .logo {
-    margin-right: auto;      /* logo uz hamburger, ikonice desno */
+    margin-right: auto;      /* hamburger logo, right icon */
   }
 
   .icons {
@@ -307,7 +307,7 @@ box-shadow: 0 2px 6px rgba(61, 43, 31, 0.10), 0 8px 24px rgba(61, 43, 31, 0.14);
     height: 26px;
   }
 
-  /* Meni se otvara ispod zaglavlja */
+  /* Open menu under a header */
   .navigation {
     display: none;
     position: absolute;
@@ -333,7 +333,7 @@ box-shadow: 0 2px 6px rgba(61, 43, 31, 0.10), 0 8px 24px rgba(61, 43, 31, 0.14);
   .navigation a {
     display: block;
     padding: 14px 24px;
-    font-size: 18px;         /* u otvorenom meniju veci tekst, lakse se klikne prstom */
+    font-size: 18px;         /* in an open menu bigger text, easier to click on */
   }
 
   .navigation a::after {
@@ -345,7 +345,7 @@ box-shadow: 0 2px 6px rgba(61, 43, 31, 0.10), 0 8px 24px rgba(61, 43, 31, 0.14);
     background-color: rgba(61, 43, 31, 0.05);
   }
 
-  /* Hamburger se pretvara u X kad je meni otvoren */
+  /* Hamburger turns into an X when I'm open */
   .menu_check:checked + .hamburger span:nth-child(1) {
     transform: translateY(7px) rotate(45deg);
   }
@@ -361,7 +361,7 @@ box-shadow: 0 2px 6px rgba(61, 43, 31, 0.10), 0 8px 24px rgba(61, 43, 31, 0.14);
 
 
 
-/* Česta pitanja */
+/* Frequently Asked Questions */
 .faq {
   background-color: var(--color-background);
   padding: clamp(40px, 7vw, 96px) 16px;
@@ -424,8 +424,8 @@ box-shadow: 0 2px 6px rgba(61, 43, 31, 0.10), 0 8px 24px rgba(61, 43, 31, 0.14);
 }
 
 /* ===========================
-   FOOTER – boje i veličine
-   (promenljive su vezane za .footer da se ne sudaraju sa promenljivama iz headera)
+   FOOTER – colours and sizes
+   (variable are tied to .footer to avoid colliding with the variables in the header)
    =========================== */
 .footer {
   --footer-background: #4a3728;
@@ -434,7 +434,7 @@ box-shadow: 0 2px 6px rgba(61, 43, 31, 0.10), 0 8px 24px rgba(61, 43, 31, 0.14);
   --footer-text-muted: rgba(253, 244, 239, 0.55);
   --footer-border: rgba(253, 244, 239, 0.15);
   --footer-accent: #e6c7b2;
-  --footer-width: 1400px;            /* ista širina kao header, da logo i ivice budu poravnati */
+  --footer-width: 1400px;            /* The same width as the header, that the logo and the edges are aligned */
 
   background-color: var(--footer-background);
   color: var(--footer-text);
@@ -450,11 +450,11 @@ box-shadow: 0 2px 6px rgba(61, 43, 31, 0.10), 0 8px 24px rgba(61, 43, 31, 0.14);
 .footer_contents {
   max-width: var(--footer-width);
   margin: 0 auto;
-  padding: 84px clamp(16px, 2.5vw, 32px) 0;   /* isti bočni razmak kao u headeru */
+  padding: 84px clamp(16px, 2.5vw, 32px) 0;   /* Same side spacing as in header */
 }
 
 /* ===========================
-   ČETIRI KOLONE
+   FOUR COLONELS
    =========================== */
 .footer_columns {
   display: grid;
@@ -514,7 +514,7 @@ a.footer_logo img {
 }
 
 /* ===========================
-   NASLOVI KOLONA
+   COLONEL ADDRESSES
    =========================== */
 .footer_header {
   margin: 0 0 22px;
@@ -525,7 +525,7 @@ a.footer_logo img {
 }
 
 /* ===========================
-   LINKOVI (Kupovina, Pomoć)
+   LINKOVI (Buy, Help)
    =========================== */
 .footer_links,
 .footer_contact ul {
@@ -553,10 +553,10 @@ a.footer_logo img {
 }
 
 /* ===========================
-   KONTAKT INFO
+   INFO CONTACT
    =========================== */
 .footer_contact {
-  font-style: normal;                /* <address> je po defaultu u kurzivu */
+  font-style: normal;                /* <address> is default in italic */
 }
 
 .footer_contact li {
@@ -564,7 +564,7 @@ a.footer_logo img {
   align-items: center;
   gap: 12px;
   font-size: 15px;
-  overflow-wrap: anywhere;           /* dugačak mejl se lomi na malom ekranu */
+  overflow-wrap: anywhere;           /* a long email is being broken on a small screen */
 }
 
 .footer_contact img {
@@ -576,7 +576,7 @@ a.footer_logo img {
 }
 
 /* ===========================
-   DONJI DEO – AUTORSKA PRAVA
+   LEGAL PART — AUTHORITY
    =========================== */
 .footer_down {
   padding: 32px 0 40px;
@@ -589,18 +589,18 @@ a.footer_logo img {
   color: var(--footer-text-muted);
 }
 
-/* Vidljiv okvir za navigaciju tastaturom */
+/* Visible keyboard navigation framework */
 .footer a:focus-visible {
   outline: 2px solid var(--footer-text);
   outline-offset: 4px;
 }
 
 /* ===========================
-   TABLET (ispod 960px, isto kao header) – dve kolone
+   TABLET (under 960px, same as header) – two columns
    =========================== */
 @media (max-width: 960px) {
   .footer_contents {
-    padding: 56px 16px 0;            /* 16px sa strane, isto kao header na tabletu */
+    padding: 56px 16px 0;            /* 16px on the side, same as the tablet header */
   }
 
   .footer_columns {
@@ -610,12 +610,12 @@ a.footer_logo img {
   }
 
   div.footer_logo {
-    grid-column: 1 / -1;             /* logo i opis preko cele širine */
+    grid-column: 1 / -1;             /* logo and description across the entire width */
   }
 }
 
 /* ===========================
-   TELEFON (ispod 560px) – jedna kolona
+   Telephone (below 560px) – one column
    =========================== */
 @media (max-width: 560px) {
   .footer_contents {
