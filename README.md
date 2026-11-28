@@ -1,6 +1,6 @@
 # Web Store
 
-Web Store is a fashion e-commerce demo built with PHP, MySQL/MariaDB, HTML, CSS, and JavaScript. This portfolio edition is based on a team project. This repository contains the English portfolio edition.
+Web Store is my personal portfolio project. It is an English-language fashion e-commerce demo built with PHP, MySQL/MariaDB, HTML, CSS, and JavaScript.
 
 ## Features
 
